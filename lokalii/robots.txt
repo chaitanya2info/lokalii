@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /output/
+
+Sitemap: https://lokalii.in/sitemap.xml

@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lokalii — Your City. At Your Fingertips.</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1C2B5E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lokalii">
+<link rel="apple-touch-icon" href="/icon192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Find trusted home services — plumbers, electricians, carpenters, painters and more in Hyderabad. All verified. All near you.">
+<meta property="og:title" content="Lokalii — Your City. At Your Fingertips.">
+<meta property="og:description" content="Find trusted plumbers, food, home services and more — all verified, all near you in Hyderabad.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lokalii.in">
+<meta property="og:image" content="https://lokalii.in/icon512.png">
+<meta property="og:site_name" content="Lokalii">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lokalii — Your City. At Your Fingertips.">
+<meta name="twitter:description" content="Find trusted local services near you in Hyderabad.">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon192.png">
+<link rel="canonical" href="https://lokalii.in">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --saffron:#F26B1D;
+  --saffron-light:#FEF3EB;
+  --saffron-dark:#C4520F;
+  --indigo:#1C2B5E;
+  --indigo-light:#EDF2FF;
+  --indigo-dark:#111E42;
+  --mango:#FFAA00;
+  --mango-light:#FFF8E0;
+  --surface:#FAF9F7;
+  --white:#FFFFFF;
+  --border:rgba(0,0,0,0.07);
+  --border-solid:#EDEBE6;
+  --text-primary:#141414;
+  --text-secondary:#5C6B8A;
+  --text-muted:#9BA8C0;
+  --green:#16a34a;
+  --green-light:#f0fdf4;
+  --red:#dc2626;
+  --shadow-xs:0 1px 2px rgba(0,0,0,0.05);
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 20px rgba(0,0,0,0.08),0 1px 4px rgba(0,0,0,0.04);
+  --shadow-lg:0 8px 40px rgba(0,0,0,0.10),0 2px 8px rgba(0,0,0,0.05);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--surface);color:var(--text-primary);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* ── NAVBAR ── */
+.navbar{background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 28px;}
+.nav-inner{max-width:1200px;margin:0 auto;height:68px;display:flex;align-items:center;gap:16px;}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;}
+.logo-mark{width:32px;height:32px;}
+.logo-name{font-size:22px;font-weight:800;color:var(--indigo);letter-spacing:-.6px;line-height:1;}
+.logo-name em{color:var(--saffron);font-style:normal;}
+.nav-loc{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border-solid);border-radius:24px;padding:7px 14px;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.nav-loc:hover{border-color:var(--saffron);background:var(--saffron-light);}
+.nav-loc i{color:var(--saffron);font-size:14px;}
+.nav-loc span{font-size:12px;font-weight:600;color:var(--indigo);max-width:150px;overflow:hidden;text-overflow:ellipsis;}
+.nav-search{flex:1;max-width:440px;position:relative;}
+.nav-search input{width:100%;height:42px;border:1.5px solid var(--border-solid);border-radius:24px;padding:0 18px 0 44px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text-primary);background:var(--surface);outline:none;transition:all .2s;}
+.nav-search input:focus{border-color:var(--saffron);background:var(--white);box-shadow:0 0 0 3px rgba(242,107,29,0.1);}
+.nav-search input::placeholder{color:var(--text-muted);}
+.nav-search i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:16px;pointer-events:none;}
+.nav-actions{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:24px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s;letter-spacing:-.1px;}
+.btn-outline{background:transparent;color:var(--indigo);border:1.5px solid var(--border-solid);}
+.btn-outline:hover{border-color:var(--indigo);background:var(--indigo-light);}
+.btn-primary{background:var(--saffron);color:white;box-shadow:0 2px 8px rgba(242,107,29,0.3);}
+.btn-primary:hover{background:var(--saffron-dark);box-shadow:0 4px 12px rgba(242,107,29,0.4);}
+
+/* ── HERO ── */
+.hero{background:var(--indigo);padding:56px 28px 52px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;top:-80px;right:-80px;width:480px;height:480px;background:radial-gradient(circle,rgba(242,107,29,0.15) 0%,transparent 65%);pointer-events:none;}
+.hero::before{content:'';position:absolute;bottom:-120px;left:-60px;width:380px;height:380px;background:radial-gradient(circle,rgba(255,255,255,0.04) 0%,transparent 65%);pointer-events:none;}
+.hero-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1;display:flex;align-items:center;gap:48px;}
+.hero-text{flex:1;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(242,107,29,0.15);border:1px solid rgba(242,107,29,0.25);border-radius:20px;padding:5px 14px;margin-bottom:18px;}
+.hero-eyebrow i{color:var(--saffron);font-size:13px;}
+.hero-eyebrow span{font-size:11px;font-weight:700;color:rgba(255,255,255,0.85);letter-spacing:.06em;text-transform:uppercase;}
+.hero-text h1{font-size:clamp(32px,3.8vw,52px);font-weight:800;color:white;line-height:1.1;letter-spacing:-.8px;margin-bottom:14px;}
+.hero-text h1 span{color:var(--saffron);}
+.hero-text p{font-size:15px;color:rgba(255,255,255,0.6);line-height:1.75;max-width:400px;margin-bottom:28px;font-weight:400;}
+.hero-search{display:flex;gap:0;max-width:460px;background:white;border-radius:14px;padding:5px 5px 5px 18px;align-items:center;box-shadow:0 8px 32px rgba(0,0,0,0.2);}
+.hero-search input{flex:1;height:40px;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--text-primary);outline:none;background:transparent;}
+.hero-search input::placeholder{color:var(--text-muted);}
+.hero-search button{height:40px;padding:0 20px;background:var(--saffron);color:white;border:none;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:background .2s;flex-shrink:0;}
+.hero-search button:hover{background:var(--saffron-dark);}
+.hero-stats{display:flex;flex-direction:column;gap:12px;flex-shrink:0;}
+.hstat{display:flex;align-items:center;gap:14px;padding:16px 20px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.09);border-radius:16px;min-width:180px;}
+.hstat-icon{width:40px;height:40px;border-radius:10px;background:rgba(242,107,29,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.hstat-icon i{color:var(--saffron);font-size:20px;}
+.hstat-val{font-size:22px;font-weight:800;color:white;line-height:1;letter-spacing:-.5px;}
+.hstat-lbl{font-size:11px;color:rgba(255,255,255,0.45);margin-top:2px;font-weight:500;}
+
+/* ── MAIN ── */
+.main{max-width:1200px;margin:0 auto;padding:36px 28px 72px;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.sec-title{font-size:17px;font-weight:700;color:var(--indigo);display:flex;align-items:center;gap:8px;letter-spacing:-.2px;}
+.sec-title i{color:var(--saffron);font-size:17px;}
+.sec-link{font-size:12px;font-weight:700;color:var(--saffron);cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:3px;letter-spacing:.02em;text-transform:uppercase;}
+
+/* ── CATEGORIES ── */
+.cats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:36px;}
+.cat-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:14px 4px 12px;border-radius:16px;background:var(--white);border:1.5px solid transparent;transition:all .2s;box-shadow:var(--shadow-xs);min-width:0;}
+.cat-item:hover{transform:translateY(-3px);box-shadow:var(--shadow-sm);border-color:var(--border-solid);}
+.cat-item.active{border-color:var(--saffron);background:var(--saffron-light);box-shadow:0 0 0 3px rgba(242,107,29,0.08);}
+.cat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform .2s;}
+.cat-item:hover .cat-icon,.cat-item.active .cat-icon{transform:scale(1.08);}
+.cat-label{font-size:10px;font-weight:600;color:var(--text-secondary);text-align:center;line-height:1.25;letter-spacing:.01em;word-break:break-word;}
+.cat-item.active .cat-label{color:var(--saffron);}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+.filter-pill{display:flex;align-items:center;gap:5px;padding:8px 16px;border-radius:24px;border:1.5px solid var(--border-solid);background:var(--white);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all .2s;box-shadow:var(--shadow-xs);}
+.filter-pill:hover{border-color:var(--saffron);color:var(--saffron);}
+.filter-pill.on{background:var(--indigo);border-color:var(--indigo);color:white;box-shadow:0 2px 8px rgba(28,43,94,0.2);}
+
+/* ── FEATURED GRID ── */
+.featured-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:36px;}
+.feat-card{background:var(--white);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .2s,box-shadow .2s;border:1px solid var(--border);}
+.feat-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-md);}
+.feat-img{height:130px;display:flex;align-items:center;justify-content:center;font-size:42px;position:relative;}
+.feat-badge{position:absolute;top:10px;left:10px;font-size:10px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.04em;}
+.feat-badge{background:rgba(255,170,0,0.15);color:#92400e;border:1px solid rgba(255,170,0,0.3);}
+.feat-badge.v{background:rgba(28,43,94,0.85);color:white;border:none;left:auto;right:10px;}
+.feat-body{padding:16px;}
+.feat-name{font-size:14px;font-weight:700;color:var(--indigo);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px;}
+.feat-type{font-size:12px;color:var(--text-secondary);margin-bottom:12px;}
+.feat-meta{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border);}
+.feat-rating{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--text-primary);}
+.feat-rating i{color:var(--mango);font-size:13px;}
+.feat-dist{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--text-secondary);}
+.feat-dist i{font-size:12px;color:var(--saffron);}
+.open{background:var(--green-light);color:var(--green);font-size:10px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.03em;}
+
+/* ── VENDOR LIST ── */
+.vendor-list{display:flex;flex-direction:column;gap:10px;margin-bottom:36px;}
+.vendor-card{background:var(--white);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-xs);border:1px solid var(--border);cursor:pointer;transition:all .2s;}
+.vendor-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:transparent;}
+.vendor-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.vendor-info{flex:1;min-width:0;}
+.vendor-name{font-size:15px;font-weight:700;color:var(--indigo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px;}
+.vendor-type{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+.vendor-tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.vtag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;letter-spacing:.02em;}
+.vtag-v{background:var(--indigo);color:white;}
+.vtag-o{background:var(--green-light);color:var(--green);}
+.vtag-f{background:#FEF3C7;color:#92400E;}
+.vendor-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+.vendor-rating{display:flex;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--text-primary);}
+.vendor-rating i{color:var(--mango);}
+.vendor-dist{font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:3px;}
+.vendor-dist i{color:var(--saffron);font-size:11px;}
+
+/* ── SUB CATS ── */
+.sub-cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+.sub-cat{padding:7px 18px;border-radius:24px;border:1.5px solid var(--border-solid);background:var(--white);font-size:12px;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all .2s;box-shadow:var(--shadow-xs);}
+.sub-cat:hover{border-color:var(--saffron);color:var(--saffron);}
+.sub-cat.on{background:var(--indigo);border-color:var(--indigo);color:white;box-shadow:0 2px 8px rgba(28,43,94,0.2);}
+
+/* ── PROMO BANNER ── */
+.promo-banner{background:var(--indigo-dark);border-radius:20px;padding:28px 36px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:36px;position:relative;overflow:hidden;}
+.promo-banner::after{content:'';position:absolute;top:-60px;right:-40px;width:280px;height:280px;background:radial-gradient(circle,rgba(242,107,29,0.18) 0%,transparent 65%);pointer-events:none;}
+.promo-text{position:relative;z-index:1;}
+.promo-label{font-size:11px;font-weight:700;color:var(--saffron);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.promo-label::before{content:'';display:inline-block;width:20px;height:2px;background:var(--saffron);border-radius:1px;}
+.promo-title{font-size:22px;font-weight:800;color:white;margin-bottom:6px;letter-spacing:-.3px;}
+.promo-sub{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.6;}
+.promo-btn{background:var(--saffron);color:white;border:none;padding:13px 26px;border-radius:14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;position:relative;z-index:1;transition:all .2s;letter-spacing:-.1px;box-shadow:0 4px 16px rgba(242,107,29,0.35);}
+.promo-btn:hover{background:var(--saffron-dark);box-shadow:0 6px 20px rgba(242,107,29,0.45);transform:translateY(-1px);}
+
+/* ── DEALS ── */
+.deals-scroll{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.deals-scroll::-webkit-scrollbar{display:none;}
+.deal-card{min-width:280px;max-width:300px;background:var(--white);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-sm);cursor:pointer;scroll-snap-align:start;transition:all .2s;flex-shrink:0;border:1px solid var(--border);}
+.deal-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);}
+.deal-img{height:140px;position:relative;overflow:hidden;background:var(--surface);display:flex;align-items:center;justify-content:center;}
+.deal-img img{width:100%;height:100%;object-fit:cover;}
+.deal-img-placeholder{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text-muted);}
+.deal-img-placeholder i{font-size:32px;color:var(--saffron);}
+.deal-img-placeholder span{font-size:11px;font-weight:600;}
+.deal-badge{position:absolute;top:10px;left:10px;font-size:10px;font-weight:800;padding:4px 10px;border-radius:6px;letter-spacing:.04em;text-transform:uppercase;}
+.deal-badge.hot{background:var(--red);color:#fff;}
+.deal-badge.new{background:var(--green);color:#fff;}
+.deal-validity{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.65);color:#fff;font-size:10px;font-weight:600;padding:3px 8px;border-radius:5px;backdrop-filter:blur(4px);}
+.deal-body{padding:14px 16px;}
+.deal-vendor{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.deal-vendor-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.deal-vendor-name{font-size:12px;font-weight:600;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.deal-title{font-size:14px;font-weight:700;color:var(--indigo);margin-bottom:4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:-.1px;}
+.deal-desc{font-size:12px;color:var(--text-secondary);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px;}
+.deal-footer{display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border);}
+.deal-discount{font-size:13px;font-weight:800;color:var(--saffron);}
+.deal-area{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:3px;}
+.deal-area i{font-size:11px;color:var(--saffron);}
+.deals-section{margin-bottom:36px;}
+.deal-viewer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;align-items:center;justify-content:center;padding:20px;}
+.deal-viewer-overlay.open{display:flex;}
+.deal-viewer{max-width:520px;width:100%;max-height:90vh;background:var(--white);border-radius:22px;overflow:hidden;animation:popIn .2s ease;}
+.deal-viewer-img{width:100%;max-height:50vh;object-fit:contain;background:var(--surface);display:block;}
+.deal-viewer-body{padding:20px 22px 26px;}
+.deal-viewer-title{font-size:18px;font-weight:800;color:var(--indigo);margin-bottom:4px;letter-spacing:-.2px;}
+.deal-viewer-desc{font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:14px;}
+.deal-viewer-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.deal-viewer-tag{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;background:var(--surface);}
+.deal-viewer-tag i{font-size:14px;}
+.deal-viewer-actions{display:flex;gap:8px;}
+.deal-viewer-actions .maction{flex:1;}
+.deal-viewer-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.5);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;z-index:10;transition:background .15s;}
+.deal-viewer-close:hover{background:rgba(0,0,0,.7);}
+.modal-deals{margin-top:14px;}
+.modal-deal-card{background:var(--surface);border-radius:12px;overflow:hidden;margin-bottom:8px;cursor:pointer;transition:transform .15s;}
+.modal-deal-card:hover{transform:scale(1.01);}
+.modal-deal-img{width:100%;height:120px;object-fit:cover;display:block;}
+.modal-deal-img-placeholder{height:80px;display:flex;align-items:center;justify-content:center;background:var(--saffron-light);gap:6px;}
+.modal-deal-body{padding:10px 12px;}
+.modal-deal-title{font-size:13px;font-weight:700;color:var(--indigo);margin-bottom:3px;}
+.modal-deal-row{display:flex;align-items:center;justify-content:space-between;}
+.modal-deal-discount{font-size:12px;font-weight:700;color:var(--saffron);}
+.modal-deal-validity{font-size:11px;color:var(--text-muted);}
+
+/* ── SHIMMER ── */
+.shimmer-card{background:var(--white);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-xs);}
+.shimmer-img{height:130px;background:linear-gradient(90deg,#f0efed 25%,#e6e4e0 50%,#f0efed 75%);background-size:200% 100%;animation:shim 1.5s infinite;}
+.shimmer-body{padding:16px;}
+.shimmer-line{height:12px;border-radius:6px;background:linear-gradient(90deg,#f0efed 25%,#e6e4e0 50%,#f0efed 75%);background-size:200% 100%;animation:shim 1.5s infinite;margin-bottom:8px;}
+.shimmer-row{background:var(--white);border-radius:16px;padding:16px 18px;display:flex;gap:14px;box-shadow:var(--shadow-xs);}
+.shimmer-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(90deg,#f0efed 25%,#e6e4e0 50%,#f0efed 75%);background-size:200% 100%;animation:shim 1.5s infinite;flex-shrink:0;}
+.shimmer-info{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;}
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── EMPTY / ERROR ── */
+.empty{text-align:center;padding:56px 24px;background:var(--white);border-radius:18px;box-shadow:var(--shadow-xs);}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-title{font-size:16px;font-weight:700;color:var(--indigo);margin-bottom:6px;letter-spacing:-.1px;}
+.empty-sub{font-size:13px;color:var(--text-secondary);line-height:1.6;}
+.error-bar{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:12px 16px;font-size:13px;color:var(--red);display:none;align-items:center;gap:8px;margin-bottom:16px;}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:26px 26px 0 0;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--border-solid);border-radius:2px;margin:12px auto 0;}
+.modal-img{height:130px;display:flex;align-items:center;justify-content:center;font-size:52px;margin:14px 20px 0;border-radius:18px;}
+.modal-body{padding:16px 22px 36px;}
+.modal-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.modal-name{font-size:21px;font-weight:800;color:var(--indigo);letter-spacing:-.3px;}
+.modal-type{font-size:13px;color:var(--text-secondary);margin-top:3px;}
+.modal-close{width:32px;height:32px;border-radius:50%;background:var(--surface);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text-secondary);}
+.modal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.mstat{background:var(--surface);border-radius:12px;padding:12px;text-align:center;}
+.mstat-val{font-size:16px;font-weight:700;color:var(--indigo);}
+.mstat-lbl{font-size:10px;color:var(--text-secondary);margin-top:2px;font-weight:500;}
+.modal-sec-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:10px;}
+.modal-detail-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.modal-detail-row:last-child{border-bottom:none;}
+.modal-detail-row i{color:var(--saffron);font-size:16px;width:20px;margin-top:1px;}
+.mdlbl{color:var(--text-secondary);min-width:80px;font-weight:500;}
+.mdval{color:var(--text-primary);font-weight:500;flex:1;}
+.mdval.link{color:var(--saffron);cursor:pointer;}
+.services-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.service-chip{background:var(--indigo-light);color:var(--indigo);font-size:11px;font-weight:600;padding:5px 12px;border-radius:7px;}
+
+/* ── REVIEWS ── */
+.reviews-section{margin-top:14px;}
+.review-card{background:var(--surface);border-radius:12px;padding:12px 14px;margin-bottom:8px;}
+.review-header{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.review-avatar{width:30px;height:30px;border-radius:50%;background:var(--indigo);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
+.review-meta{flex:1;}
+.review-name{font-size:12px;font-weight:700;color:var(--indigo);}
+.review-date{font-size:10px;color:var(--text-muted);}
+.review-stars{display:flex;gap:2px;}
+.star-filled{color:#FFAA00;font-size:13px;}
+.star-empty{color:#e2e8f0;font-size:13px;}
+.review-text{font-size:12px;color:var(--text-secondary);line-height:1.6;margin-top:4px;}
+.write-review{background:var(--white);border:1.5px dashed var(--border-solid);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:border-color .2s;}
+.write-review:hover{border-color:var(--saffron);}
+.write-review-prompt{font-size:13px;font-weight:600;color:var(--text-secondary);display:flex;align-items:center;gap:6px;}
+.write-review-prompt i{color:var(--mango);font-size:16px;}
+.star-picker{display:flex;gap:6px;margin:10px 0 8px;}
+.star-pick{font-size:26px;cursor:pointer;color:#e2e8f0;transition:color .15s;}
+.star-pick.on{color:#FFAA00;}
+.review-form{display:none;}
+.review-form.open{display:block;}
+.review-textarea{width:100%;border:1.5px solid var(--border-solid);border-radius:10px;padding:10px 12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text-primary);resize:none;outline:none;transition:border-color .2s;min-height:72px;}
+.review-textarea:focus{border-color:var(--saffron);}
+.submit-review-btn{width:100%;margin-top:8px;height:42px;background:var(--saffron);color:#fff;border:none;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s;}
+.submit-review-btn:hover{background:var(--saffron-dark);}
+.submit-review-btn:disabled{background:var(--text-muted);cursor:not-allowed;}
+.review-signin-prompt{font-size:12px;color:var(--text-secondary);text-align:center;padding:10px;cursor:pointer;}
+.review-signin-prompt span{color:var(--saffron);font-weight:600;}
+.no-reviews{font-size:12px;color:var(--text-muted);text-align:center;padding:16px 0;}
+.modal-actions{display:flex;gap:8px;}
+.maction{flex:1;height:48px;border-radius:14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;letter-spacing:-.1px;}
+.maction-primary{background:var(--saffron);color:white;border:none;box-shadow:0 2px 8px rgba(242,107,29,0.3);}
+.maction-primary:hover{background:var(--saffron-dark);}
+.maction-outline{background:transparent;color:var(--indigo);border:1.5px solid var(--border-solid);}
+.maction-outline:hover{border-color:var(--indigo);background:var(--indigo-light);}
+
+/* ── WHATSAPP MODAL ── */
+.wa-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:20px;}
+.wa-modal-overlay.open{display:flex;}
+.wa-modal{background:var(--white);border-radius:22px;width:100%;max-width:420px;animation:popIn .2s ease;overflow:hidden;}
+.wa-modal-hdr{background:#25D366;padding:18px 20px;display:flex;align-items:center;gap:12px;}
+.wa-modal-hdr i{font-size:26px;color:#fff;}
+.wa-modal-hdr-text{color:#fff;}
+.wa-modal-hdr-title{font-size:16px;font-weight:700;}
+.wa-modal-hdr-sub{font-size:12px;opacity:.85;margin-top:2px;}
+.wa-modal-body{padding:20px;}
+.wa-vendor-row{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:12px;padding:10px 14px;margin-bottom:16px;}
+.wa-vendor-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.wa-vendor-name{font-size:13px;font-weight:700;color:var(--indigo);}
+.wa-vendor-type{font-size:11px;color:var(--text-secondary);margin-top:2px;}
+.wa-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.wa-field label{font-size:10px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em;}
+.wa-field input,.wa-field textarea,.wa-field select{border:1.5px solid var(--border-solid);border-radius:10px;padding:10px 13px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text-primary);outline:none;width:100%;transition:border-color .2s;}
+.wa-field input:focus,.wa-field textarea:focus,.wa-field select:focus{border-color:#25D366;}
+.wa-field textarea{resize:none;min-height:72px;}
+.wa-send-btn{width:100%;height:48px;background:#25D366;color:#fff;border:none;border-radius:13px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s;margin-top:4px;}
+.wa-send-btn:hover{background:#1ea855;}
+.wa-footer{font-size:11px;color:var(--text-muted);text-align:center;margin-top:10px;line-height:1.6;}
+.wa-modal-close{margin-left:auto;background:rgba(255,255,255,.2);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;}
+
+/* ── LOCATION MODALS ── */
+.loc-prompt-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:600;align-items:center;justify-content:center;padding:20px;}
+.loc-prompt-overlay.open{display:flex;}
+.loc-prompt{background:var(--white);border-radius:26px;width:100%;max-width:360px;padding:36px 28px;text-align:center;animation:popIn .25s ease;}
+.loc-prompt-icon{width:68px;height:68px;border-radius:50%;background:var(--saffron-light);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:30px;}
+.loc-prompt h3{font-size:18px;font-weight:800;color:var(--indigo);margin-bottom:8px;letter-spacing:-.2px;}
+.loc-prompt p{font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:22px;}
+.loc-prompt-btns{display:flex;flex-direction:column;gap:8px;}
+.loc-btn-primary{height:48px;background:var(--saffron);color:#fff;border:none;border-radius:13px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;box-shadow:0 2px 8px rgba(242,107,29,0.3);}
+.loc-btn-primary:hover{background:var(--saffron-dark);}
+.loc-btn-secondary{height:42px;background:transparent;color:var(--text-secondary);border:1.5px solid var(--border-solid);border-radius:11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}
+.loc-btn-secondary:hover{border-color:var(--indigo);color:var(--indigo);}
+.loc-detecting{display:none;align-items:center;gap:10px;justify-content:center;padding:12px 0;}
+.loc-detecting.show{display:flex;}
+.loc-spinner{width:20px;height:20px;border:2.5px solid var(--border-solid);border-top-color:var(--saffron);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loc-detecting span{font-size:13px;color:var(--text-secondary);font-weight:500;}
+.area-picker-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;align-items:flex-end;justify-content:center;}
+.area-picker-overlay.open{display:flex;}
+.area-picker{background:var(--white);border-radius:26px 26px 0 0;width:100%;max-width:480px;max-height:75vh;overflow-y:auto;animation:slideUp .3s ease;padding:0 0 24px;}
+.area-picker-handle{width:36px;height:4px;background:var(--border-solid);border-radius:2px;margin:12px auto 0;}
+.area-picker-hdr{padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.area-picker-title{font-size:16px;font-weight:800;color:var(--indigo);letter-spacing:-.2px;}
+.area-picker-close{width:30px;height:30px;border-radius:50%;background:var(--surface);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-secondary);}
+.area-picker-search{padding:12px 20px;position:relative;}
+.area-picker-search input{width:100%;height:42px;border:1.5px solid var(--border-solid);border-radius:24px;padding:0 14px 0 40px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text-primary);background:var(--surface);outline:none;}
+.area-picker-search input:focus{border-color:var(--saffron);}
+.area-picker-search i{position:absolute;left:32px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:15px;pointer-events:none;}
+.area-detect-btn{display:flex;align-items:center;gap:10px;padding:12px 20px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border);}
+.area-detect-btn:hover{background:var(--saffron-light);}
+.area-detect-icon{width:36px;height:36px;border-radius:10px;background:var(--saffron-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.area-detect-icon i{color:var(--saffron);font-size:18px;}
+.area-detect-text div:first-child{font-size:13px;font-weight:600;color:var(--saffron);}
+.area-detect-text div:last-child{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.area-list{padding:0 12px;}
+.area-item{display:flex;align-items:center;gap:12px;padding:12px 8px;border-radius:10px;cursor:pointer;transition:background .15s;}
+.area-item:hover{background:var(--surface);}
+.area-item.active{background:var(--saffron-light);}
+.area-item i{color:var(--text-muted);font-size:16px;width:20px;}
+.area-item.active i{color:var(--saffron);}
+.area-item-text div:first-child{font-size:14px;font-weight:600;color:var(--text-primary);}
+.area-item.active .area-item-text div:first-child{color:var(--saffron);}
+.area-item-text div:last-child{font-size:11px;color:var(--text-muted);margin-top:1px;}
+
+/* ── MOBILE NAV ── */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);padding:8px 0 18px;z-index:200;}
+.mnav-inner{display:flex;justify-content:space-around;}
+.mnav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 16px;}
+.mnav-item i{font-size:22px;color:var(--text-muted);}
+.mnav-item span{font-size:10px;font-weight:600;color:var(--text-muted);}
+.mnav-item.active i,.mnav-item.active span{color:var(--saffron);}
+
+/* ── PWA BANNER ── */
+.pwa-banner{position:fixed;bottom:80px;left:12px;right:12px;background:var(--indigo);border-radius:18px;padding:14px 16px;display:none;align-items:center;gap:12px;z-index:500;box-shadow:0 8px 40px rgba(28,43,94,0.35);}
+.pwa-banner.show{display:flex;}
+.pwa-banner-icon{width:42px;height:42px;border-radius:12px;background:var(--saffron);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pwa-banner-text{flex:1;}
+.pwa-banner-title{font-size:13px;font-weight:700;color:#fff;}
+.pwa-banner-sub{font-size:11px;color:rgba(255,255,255,0.55);margin-top:2px;}
+.pwa-install-btn{background:var(--saffron);color:#fff;border:none;padding:8px 16px;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.pwa-dismiss{background:transparent;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:18px;padding:4px;flex-shrink:0;}
+@media(min-width:768px){.pwa-banner{left:auto;right:24px;bottom:24px;max-width:340px;}}
+
+/* ── MODAL KIDS / IDS ── */
+#modal-kids-info{display:none;margin-top:14px;}
+
+/* ── FOOTER ── */
+.footer{background:var(--indigo-dark);padding:48px 28px 28px;margin-top:0;}
+.footer-inner{max-width:1200px;margin:0 auto;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;margin-bottom:32px;}
+.footer-brand{font-size:22px;font-weight:800;color:#fff;margin-bottom:10px;letter-spacing:-.3px;}
+.footer-brand em{color:var(--saffron);font-style:normal;}
+.footer-desc{font-size:13px;color:rgba(255,255,255,.4);line-height:1.75;max-width:270px;margin-bottom:16px;}
+.footer-social{display:flex;gap:10px;}
+.footer-social a{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font-size:16px;transition:all .2s;text-decoration:none;}
+.footer-social a:hover{background:var(--saffron);color:#fff;}
+.footer-col-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);margin-bottom:14px;}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.footer-links a{font-size:13px;color:rgba(255,255,255,.5);text-decoration:none;transition:color .15s;font-weight:500;}
+.footer-links a:hover{color:var(--saffron);}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.07);padding-top:20px;display:flex;align-items:center;justify-content:space-between;}
+.footer-copy{font-size:12px;color:rgba(255,255,255,.25);font-weight:500;}
+.footer-badges{display:flex;gap:8px;}
+.footer-badges span{font-size:11px;padding:4px 12px;border-radius:6px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.3);font-weight:600;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .navbar{padding:0 16px;}.nav-search{display:none;}.btn-outline{display:none;}
+  .hero{padding:36px 16px 40px;}.hero-inner{flex-direction:column;gap:28px;}.hero-stats{flex-direction:row;width:100%;}
+  .hstat{flex:1;min-width:0;padding:12px;}
+  .hero-search{max-width:100%;}
+  .main{padding:24px 16px 84px;}
+  .cats-grid{grid-template-columns:repeat(4,1fr);gap:7px;}
+  .featured-grid{grid-template-columns:1fr;}
+  .mobile-nav{display:block;}
+  .promo-banner{flex-direction:column;text-align:center;padding:24px;}
+  .promo-label{justify-content:center;}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:22px;}
+  .footer-bottom{flex-direction:column;gap:10px;text-align:center;}
+}
+@media(max-width:480px){
+  .cats-grid{grid-template-columns:repeat(4,1fr);gap:7px;}
+  .cat-icon{width:42px;height:42px;font-size:18px;border-radius:12px;}
+  .cat-item{padding:12px 4px;}
+  .hero-stats{flex-direction:column;gap:8px;}
+  .hstat{flex-direction:row;gap:12px;}
+  .footer-grid{grid-template-columns:1fr;}
+}
+.fade-in{animation:fadeIn .4s ease both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <svg class="logo-mark" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" rx="22" fill="#F26B1D"/>
+        <path d="M50 78C38 68 24 57 24 40C24 27.3 35.3 17 50 17C64.7 17 76 27.3 76 40C76 57 62 68 50 78Z" fill="white" opacity="0.95"/>
+        <circle cx="50" cy="40" r="12" fill="#F26B1D"/>
+        <path d="M50 33L50 47" stroke="white" stroke-width="4" stroke-linecap="round"/>
+        <path d="M50 47L60 47" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <span class="logo-name">Lokal<em>ii</em></span>
+    </a>
+    <div class="nav-loc" onclick="openAreaPicker()" title="Change location">
+      <i class="ri-map-pin-2-fill"></i>
+      <span id="nav-loc-text">Detecting...</span>
+      <i class="ri-arrow-down-s-line" style="font-size:11px;color:var(--text-muted);"></i>
+    </div>
+    <div class="nav-search">
+      <i class="ri-search-line"></i>
+      <input type="text" placeholder="Search plumbers, electricians, painters..." oninput="handleSearch(this.value)">
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn btn-outline" onclick="window.location.href='/register'"><i class="ri-store-2-line"></i> List My Business</button>
+      <button class="nav-btn btn-primary" id="signin-btn" onclick="signInWithGoogle()"><i class="ri-google-line"></i> Sign In</button>
+      <div id="user-menu-wrap" style="display:none;position:relative;">
+        <div id="user-avatar" onclick="toggleUserMenu()" style="width:38px;height:38px;border-radius:50%;background:var(--saffron);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden;border:2.5px solid var(--saffron-light);">
+          <img id="user-avatar-img" src="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%;">
+          <span id="user-initials">?</span>
+        </div>
+        <div id="user-dropdown" style="display:none;position:absolute;right:0;top:50px;background:var(--white);border:1px solid var(--border);border-radius:16px;padding:8px;min-width:210px;z-index:999;box-shadow:var(--shadow-lg);">
+          <div style="padding:10px 12px 12px;border-bottom:1px solid var(--border);margin-bottom:6px;">
+            <div style="font-size:13px;font-weight:700;color:var(--indigo);" id="drop-name"></div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;" id="drop-email"></div>
+          </div>
+          <div onclick="showSaved();toggleUserMenu()" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-primary);transition:background .15s;" onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='transparent'">
+            <i class="ri-heart-3-line" style="color:var(--saffron);font-size:16px;"></i> Saved vendors
+          </div>
+          <div id="btn-signout" onclick="signOut(event)" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:#dc2626;transition:background .15s;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='transparent'">
+            <i class="ri-logout-box-line" style="font-size:16px;"></i> Sign out
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">
+        <i class="ri-map-pin-2-fill"></i>
+        <span>Home services in Hyderabad</span>
+      </div>
+      <h1>Home services,<br><span>at your fingertips.</span></h1>
+      <p>Find trusted plumbers, electricians, painters and more — all verified, all near you.</p>
+      <div class="hero-search">
+        <input type="text" placeholder="What service do you need?" id="hero-input">
+        <button onclick="handleSearch(document.getElementById('hero-input').value)"><i class="ri-search-line"></i> Search</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-icon"><i class="ri-store-2-line"></i></div>
+        <div><div class="hstat-val" id="stat-count">—</div><div class="hstat-lbl">Vendors listed</div></div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-icon"><i class="ri-apps-2-line"></i></div>
+        <div><div class="hstat-val" id="stat-cats">—</div><div class="hstat-lbl">Services</div></div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-icon"><i class="ri-star-line"></i></div>
+        <div><div class="hstat-val" id="stat-rating">—</div><div class="hstat-lbl">Avg rating</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="main">
+  <div id="error-bar" class="error-bar"><i class="ri-error-warning-line"></i><span id="error-msg"></span></div>
+  <div class="sec-hdr"><h2 class="sec-title"><i class="ri-apps-2-line"></i> Browse services</h2></div>
+  <div class="cats-grid" id="cats-grid"></div>
+  <div class="filter-bar" id="filter-bar"></div>
+  <div class="sec-hdr">
+    <h2 class="sec-title" id="feat-title"><i class="ri-award-line"></i> Featured near you</h2>
+    <a href="javascript:viewAll()" class="sec-link">View all <i class="ri-arrow-right-s-line"></i></a>
+  </div>
+  <div class="featured-grid" id="featured-grid"></div>
+
+  <!-- DEALS SECTION -->
+  <div class="deals-section" id="deals-section" style="display:none;">
+    <div class="sec-hdr">
+      <h2 class="sec-title"><i class="ri-price-tag-3-line"></i> Deals &amp; offers near you</h2>
+      <a href="javascript:void(0)" class="sec-link" onclick="scrollDeals(1)">Scroll <i class="ri-arrow-right-s-line"></i></a>
+    </div>
+    <div class="deals-scroll" id="deals-scroll"></div>
+  </div>
+
+  <div class="promo-banner">
+    <div class="promo-text">
+      <div class="promo-label">For business owners</div>
+      <div class="promo-title">List your business on Lokalii — Free</div>
+      <div class="promo-sub">Reach thousands of customers in your locality. No commission. No hidden fees.</div>
+    </div>
+    <button class="promo-btn" onclick="window.location.href='/register'"><i class="ri-store-add-line"></i> Add My Business</button>
+  </div>
+
+  <div class="sec-hdr">
+    <h2 class="sec-title" id="nearby-title"><i class="ri-map-pin-line"></i> Nearby</h2>
+    <a href="javascript:viewAll()" class="sec-link">View all <i class="ri-arrow-right-s-line"></i></a>
+  </div>
+  <div class="sub-cats" id="sub-cats"></div>
+  <div class="vendor-list" id="vendor-list"></div>
+</main>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <div class="mnav-inner">
+    <div class="mnav-item active" onclick="mnavGo('home')"><i class="ri-home-5-fill"></i><span>Home</span></div>
+    <div class="mnav-item" onclick="mnavGo('search')"><i class="ri-search-line"></i><span>Search</span></div>
+    <div class="mnav-item" onclick="mnavGo('explore')"><i class="ri-compass-3-line"></i><span>Explore</span></div>
+    <div class="mnav-item" onclick="mnavGo('saved')"><i class="ri-heart-3-line"></i><span>Saved</span></div>
+    <div class="mnav-item" onclick="mnavGo('profile')"><i class="ri-user-3-line"></i><span>Profile</span></div>
+  </div>
+</nav>
+
+<!-- VENDOR MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-img" id="modal-img"></div>
+    <div class="modal-body">
+      <div class="modal-top">
+        <div><div class="modal-name" id="modal-name"></div><div class="modal-type" id="modal-type"></div></div>
+        <button class="modal-close" onclick="document.getElementById('modal-overlay').classList.remove('open');history.replaceState(null,'',window.location.pathname)"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="modal-stats" id="modal-stats"></div>
+      <div class="modal-sec-title">Details</div>
+      <div id="modal-details"></div>
+      <div class="modal-sec-title" style="margin-top:14px;">Services offered</div>
+      <div class="services-wrap" id="modal-services"></div>
+      <div id="modal-kids-info">
+        <div class="modal-sec-title"><i class="ri-group-line" style="color:#C4388A;"></i> Kids activity details</div>
+        <div id="modal-kids-details" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      </div>
+      <div class="modal-deals" id="modal-deals-section" style="display:none;">
+        <div class="modal-sec-title">Current offers &amp; deals</div>
+        <div id="modal-deals-list"></div>
+      </div>
+      <div class="reviews-section">
+        <div class="modal-sec-title">Reviews</div>
+        <div id="write-review-wrap">
+          <div class="write-review" onclick="toggleReviewForm()">
+            <div class="write-review-prompt"><i class="ri-edit-line"></i> <span id="write-review-label">Write a review</span></div>
+          </div>
+          <div class="review-form" id="review-form">
+            <div class="star-picker" id="star-picker">
+              <span class="star-pick" onclick="setRating(1)">★</span>
+              <span class="star-pick" onclick="setRating(2)">★</span>
+              <span class="star-pick" onclick="setRating(3)">★</span>
+              <span class="star-pick" onclick="setRating(4)">★</span>
+              <span class="star-pick" onclick="setRating(5)">★</span>
+            </div>
+            <textarea class="review-textarea" id="review-text" placeholder="Share your experience with this vendor..." rows="3"></textarea>
+            <button class="submit-review-btn" id="submit-review-btn" onclick="submitReview()">Submit review</button>
+          </div>
+        </div>
+        <div id="reviews-list"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <a id="modal-profile-link" href="#" class="maction maction-outline" style="flex:1;text-decoration:none;"><i class="ri-user-line"></i> View Profile</a>
+        <button class="maction maction-outline" style="flex:1;" onclick="shareVendor()"><i class="ri-share-line"></i> Share</button>
+      </div>
+      <div class="modal-actions">
+        <button class="maction maction-outline" id="modal-call"><i class="ri-phone-line"></i> Call</button>
+        <button class="maction maction-outline" id="save-vendor-btn" onclick="toggleSaveVendor()"><i class="ri-heart-3-line"></i> <span id="save-btn-label">Save</span></button>
+        <button class="maction maction-primary" id="whatsapp-btn" onclick="openWhatsApp()"><i class="ri-whatsapp-line"></i> WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let sb;
+try {
+  const { createClient } = supabase;
+  sb = createClient(
+    'https://mhlogrqigxqkskilrhvh.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1obG9ncnFpZ3hxa3NraWxyaHZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0MjgwOTEsImV4cCI6MjA5MjAwNDA5MX0.kkMOCejjej7bbScQlt_sCq8Vpz6wOmHWh_GFCkCnZSM'
+  );
+} catch(e) {
+  console.error('Supabase init error:', e);
+}
+
+/* ═══════════════════════════════════════════════════════
+ * ALL HOME SERVICE SUBCATEGORIES — shown as top-level tiles
+ * DB schema: category='services', sub_category matches label
+ * ═══════════════════════════════════════════════════════ */
+const CATS = [
+  // ── All ──
+  {id:'all',                icon:'ri-apps-2-line',         label:'All',                bg:'#EBF4FF',ic:'#1C2B5E', emoji:'🏠'},
+  // ── Phase 1: Everyday essentials ──
+  {id:'plumber',            icon:'ri-drop-line',           label:'Plumber',            bg:'#E0F2FE',ic:'#0369A1', emoji:'🔧'},
+  {id:'electrician',        icon:'ri-flashlight-line',     label:'Electrician',        bg:'#FEF3C7',ic:'#B45309', emoji:'⚡'},
+  {id:'carpenter',          icon:'ri-hammer-line',         label:'Carpenter',          bg:'#FEE2E2',ic:'#B91C1C', emoji:'🪚'},
+  {id:'painter',            icon:'ri-paint-brush-line',    label:'Painter',            bg:'#F3E8FF',ic:'#7C3AED', emoji:'🎨'},
+  {id:'cleaning',           icon:'ri-sparkling-line',      label:'Cleaning',           bg:'#ECFDF5',ic:'#047857', emoji:'🧹'},
+  {id:'pest_control',       icon:'ri-bug-line',            label:'Pest Control',       bg:'#FFF7ED',ic:'#C2410C', emoji:'🐜'},
+  {id:'locksmith',          icon:'ri-key-2-line',          label:'Locksmith',          bg:'#FEF9C3',ic:'#A16207', emoji:'🔑'},
+  {id:'ac_service',         icon:'ri-temp-cold-line',      label:'AC Service',         bg:'#E0F2FE',ic:'#0284C7', emoji:'❄️'},
+  {id:'appliance_repair',   icon:'ri-tv-2-line',           label:'Appliance Repair',   bg:'#F0FDF4',ic:'#15803D', emoji:'🔌'},
+  {id:'packers_movers',     icon:'ri-truck-line',          label:'Packers & Movers',   bg:'#EDE9FE',ic:'#6D28D9', emoji:'📦'},
+  // ── Phase 2: Specialized home needs ──
+  {id:'interior_design',    icon:'ri-layout-2-line',       label:'Interior Design',    bg:'#FCE7F3',ic:'#BE185D', emoji:'🪟'},
+  {id:'cctv_security',      icon:'ri-camera-line',         label:'CCTV & Security',    bg:'#F1F5F9',ic:'#334155', emoji:'📹'},
+  {id:'wifi_networking',     icon:'ri-wifi-line',           label:'WiFi & Networking',  bg:'#EDE9FE',ic:'#6D28D9', emoji:'🌐'},
+  {id:'gardening',           icon:'ri-plant-line',          label:'Gardening',          bg:'#ECFDF5',ic:'#047857', emoji:'🌿'},
+  {id:'water_tank',          icon:'ri-contrast-drop-line',  label:'Water Tank & Borewell',bg:'#E0F2FE',ic:'#0369A1',emoji:'💧'},
+  {id:'masonry',             icon:'ri-building-4-line',     label:'Masonry & Civil Work',bg:'#FFF1F2',ic:'#BE123C', emoji:'🧱'},
+  {id:'aluminium_glass',     icon:'ri-door-line',           label:'Aluminium & Glass',  bg:'#F0F4FF',ic:'#4338CA', emoji:'🚪'},
+  {id:'solar_inverter',      icon:'ri-sun-line',            label:'Solar & Inverter',   bg:'#FEF9C3',ic:'#A16207', emoji:'☀️'},
+  // ── Phase 3: Premium & niche services ──
+  {id:'architect_vastu',     icon:'ri-draft-line',          label:'Architect & Vastu',  bg:'#FEF3C7',ic:'#92400E', emoji:'🏗️'},
+  {id:'swimming_pool',       icon:'ri-water-flash-line',    label:'Swimming Pool',      bg:'#E0F2FE',ic:'#0284C7', emoji:'🏊'},
+  {id:'home_automation',     icon:'ri-remote-control-line', label:'Home Automation',    bg:'#F3E8FF',ic:'#7C3AED', emoji:'🎛️'},
+  {id:'welding',             icon:'ri-scissors-cut-line',   label:'Welding & Fabrication',bg:'#FEE2E2',ic:'#B91C1C',emoji:'🔩'},
+  {id:'upholstery',          icon:'ri-armchair-line',       label:'Upholstery & Sofa',  bg:'#FCE7F3',ic:'#BE185D', emoji:'🛋️'},
+  {id:'laundry',             icon:'ri-t-shirt-line',        label:'Laundry & Ironing',  bg:'#F0FDFA',ic:'#0F766E', emoji:'🧽'},
+];
+
+// Build STYLES from CATS + keep fallback for 'services' parent category
+const STYLES = {};
+CATS.forEach(c => { if(c.id!=='all') STYLES[c.id] = {bg:c.bg, ic:c.ic, icon:c.icon}; });
+STYLES['services'] = {bg:'#EBF4FF',ic:'#1C6EA4',icon:'ri-tools-line'}; // fallback for parent
+const sty = c => STYLES[c] || {bg:'#EBF4FF',ic:'#1C2B5E',icon:'ri-store-line'};
+
+// Resolve style from sub_category first, then category
+function vendorStyle(v) {
+  if (v.sub_category) {
+    const key = v.sub_category.toLowerCase().replace(/[\s&]+/g,'_');
+    if (STYLES[key]) return STYLES[key];
+    const match = CATS.find(c => c.label.toLowerCase() === v.sub_category.toLowerCase());
+    if (match) return {bg:match.bg, ic:match.ic, icon:match.icon};
+  }
+  return sty(v.category);
+}
+
+function makeSlug(name, area) {
+  return (name + ' ' + (area || '')).toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-').replace(/-+$/, '');
+}
+
+function shareVendor() {
+  if (!currentVendor) return;
+  const slug = currentVendor.slug || makeSlug(currentVendor.name, currentVendor.area);
+  const url = 'https://lokalii.in/vendor.html?slug=' + slug;
+  if (navigator.share) {
+    navigator.share({ title: currentVendor.name + ' on Lokalii', url: url }).catch(() => {});
+    return;
+  }
+  navigator.clipboard.writeText(url).then(() => toast('Link copied!', 'success')).catch(() => toast('Could not copy'));
+}
+
+let activeCat = 'all', activeSub = 'All', vendors = [];
+const VENDORS_PER_PAGE = 10;
+let vendorsShown = VENDORS_PER_PAGE;
+let currentVendor = null;
+let activeFilters = { nearby: false, topRated: false, verified: false, openNow: false, trialClass: false, hasTransport: false };
+
+function shimmerFeatured() {
+  document.getElementById('featured-grid').innerHTML = [1,2,3].map(()=>`
+    <div class="shimmer-card"><div class="shimmer-img"></div>
+    <div class="shimmer-body"><div class="shimmer-line" style="width:70%"></div>
+    <div class="shimmer-line" style="width:45%"></div><div class="shimmer-line" style="width:90%;margin-top:12px"></div></div></div>`).join('');
+}
+function shimmerList() {
+  document.getElementById('vendor-list').innerHTML = [1,2,3,4].map(()=>`
+    <div class="shimmer-row"><div class="shimmer-icon"></div>
+    <div class="shimmer-info"><div class="shimmer-line" style="width:60%;height:14px"></div>
+    <div class="shimmer-line" style="width:40%;height:10px"></div></div></div>`).join('');
+}
+
+// ── SAMPLE DATA (used when Supabase can't connect — e.g. in preview mode) ──
+const SAMPLE_VENDORS = [];
+// Sample data removed — production app shows only real vendors from Supabase
+
+async function load() {
+  shimmerFeatured(); shimmerList();
+  if (!sb) {
+    console.log('[Lokalii] Supabase unavailable');
+    vendors = [];
+    updateStats(); renderFeatured(); renderList(); renderSubCats();
+    return;
+  }
+  try {
+    // Phase 1: Try loading Home Services vendors first
+    let q = sb.from('vendors').select('*').eq('is_active', true).eq('category', 'services')
+      .order('is_featured',{ascending:false}).order('rating',{ascending:false});
+    let {data, error} = await q;
+    if (error) throw error;
+    vendors = data || [];
+    
+    // Fallback: if no 'services' category vendors found, load ALL vendors
+    if (!vendors.length) {
+      console.log('[Lokalii] No vendors with category=services found. Loading all vendors as fallback.');
+      const fallback = await sb.from('vendors').select('*').eq('is_active', true)
+        .order('is_featured',{ascending:false}).order('rating',{ascending:false});
+      if (fallback.error) throw fallback.error;
+      vendors = fallback.data || [];
+    }
+    
+    console.log('[Lokalii] Loaded', vendors.length, 'vendors from Supabase');
+    const el = document.getElementById('error-bar');
+    el.style.display = 'none';
+    updateStats();
+    renderFeatured();
+    renderList();
+    renderSubCats();
+    loadDeals();
+  } catch(e) {
+    console.error('[Lokalii] Supabase error:', e?.message || e);
+    vendors = [];
+    const el = document.getElementById('error-bar');
+    if (el) el.style.display = 'flex';
+    updateStats();
+    renderFeatured();
+    renderList();
+    renderSubCats();
+    console.log('[Lokalii] Failed to load vendors — showing empty state');
+  }
+}
+
+function updateStats() {
+  document.getElementById('stat-count').textContent = vendors.length + '+';
+  document.getElementById('stat-cats').textContent = CATS.length - 1; // exclude 'All'
+  const r = vendors.filter(v=>v.rating>0);
+  if(r.length) {
+    const avg = r.reduce((a,b)=>a+parseFloat(b.rating),0)/r.length;
+    document.getElementById('stat-rating').textContent = avg.toFixed(1)+'★';
+  }
+}
+
+function renderCats() {
+  document.getElementById('cats-grid').innerHTML = CATS.map(c=>`
+    <div class="cat-item ${activeCat===c.id?'active':''}" onclick="switchCat('${c.id}')">
+      <div class="cat-icon" style="background:${c.bg};"><span style="font-size:24px;">${c.emoji}</span></div>
+      <span class="cat-label">${c.label}</span>
+    </div>`).join('');
+}
+
+function renderFilters() {
+  let html = `
+    ${userLat ? `<div class="filter-pill ${activeFilters.nearby?'on':''}" onclick="toggleFilter('nearby')"><i class="ri-map-pin-line"></i> Within 5km</div>` : ''}
+    <div class="filter-pill ${activeFilters.topRated?'on':''}" onclick="toggleFilter('topRated')"><i class="ri-star-line"></i> Top rated</div>
+    <div class="filter-pill ${activeFilters.verified?'on':''}" onclick="toggleFilter('verified')"><i class="ri-shield-check-line"></i> Verified only</div>
+    <div class="filter-pill ${activeFilters.openNow?'on':''}" onclick="toggleFilter('openNow')"><i class="ri-door-open-line"></i> Open now</div>`;
+  if (activeCat === 'kids') {
+    html += `
+    <div class="filter-pill ${activeFilters.trialClass?'on':''}" onclick="toggleFilter('trialClass')"><i class="ri-gift-line"></i> Free trial</div>
+    <div class="filter-pill ${activeFilters.hasTransport?'on':''}" onclick="toggleFilter('hasTransport')"><i class="ri-bus-line"></i> Transport</div>`;
+  }
+  document.getElementById('filter-bar').innerHTML = html;
+}
+
+function renderSubCats() {
+  const subs = ['All', ...new Set(vendors.map(v=>v.sub_category).filter(Boolean))];
+  document.getElementById('sub-cats').innerHTML = subs.map(s=>`
+    <div class="sub-cat ${activeSub===s?'on':''}" onclick="switchSub('${s}')">${s}</div>`).join('');
+}
+
+function renderFeatured() {
+  const cat = CATS.find(c=>c.id===activeCat);
+  document.getElementById('feat-title').innerHTML =
+    `<i class="ri-award-line" style="color:#F26B1D;"></i> ${activeCat==='all'?'Featured near you':'Featured '+cat.label}`;
+  let list = vendors.filter(v=>v.is_featured);
+  // Phase 1: filter featured by selected subcategory
+  if (activeCat !== 'all') {
+    const catCfg = CATS.find(c => c.id === activeCat);
+    if (catCfg) list = list.filter(v => {
+      if (!v.sub_category) return false;
+      const key = v.sub_category.toLowerCase().replace(/[\s&]+/g,'_');
+      return key === activeCat || v.sub_category.toLowerCase() === catCfg.label.toLowerCase();
+    });
+  }
+  if (userLat) list.sort((a, b) => {
+    const da = (a.lat && a.lng) ? getDistance(userLat, userLng, a.lat, a.lng) : 999;
+    const db = (b.lat && b.lng) ? getDistance(userLat, userLng, b.lat, b.lng) : 999;
+    return da - db;
+  });
+  list = list.slice(0,3);
+  if (!list.length) { empty('featured-grid', true); return; }
+  document.getElementById('featured-grid').innerHTML = list.map(v=>{
+    const s=vendorStyle(v);
+    const open = isVendorOpen(v);
+    return `<div class="feat-card fade-in" onclick="showModal('${v.id}')">
+      <div class="feat-img" style="background:${s.bg};${v.image_url?'background:url('+v.image_url+') center/cover;':''}">
+        ${v.image_url?'':'<i class="'+s.icon+'" style="color:'+s.ic+';font-size:42px;"></i>'}
+        <span class="feat-badge">FEATURED</span>
+        ${v.is_verified?`<span class="feat-badge v"><i class="ri-shield-check-fill" style="font-size:10px;"></i> Verified</span>`:''}
+      </div>
+      <div class="feat-body">
+        <div class="feat-name">${v.name}</div>
+        <div class="feat-type">${v.sub_category||v.category}</div>
+        <div class="feat-meta">
+          <div class="feat-rating"><i class="ri-star-fill"></i> ${v.rating||'New'} <span style="color:#94a3b8;font-weight:400">${v.review_count?'('+v.review_count+')':''}</span></div>
+          <div class="feat-dist"><i class="ri-map-pin-2-line"></i> ${getVendorDistance(v) || v.area}</div>
+          <span class="open" style="${open?'':'background:#fef2f2;color:#dc2626;'}">${open?'Open':'Closed'}</span>
+        </div>
+      </div>
+    </div>`;}).join('');
+}
+
+function renderList() {
+  const cat = CATS.find(c=>c.id===activeCat);
+  document.getElementById('nearby-title').innerHTML =
+    `<i class="ri-map-pin-line" style="color:#F26B1D;"></i> ${activeCat==='all'?'All vendors nearby':'All '+cat.label+' nearby'}`;
+  let list = vendors;
+  // Phase 1: filter by selected subcategory tile
+  if (activeCat !== 'all') {
+    const catConfig = CATS.find(c => c.id === activeCat);
+    if (catConfig) list = list.filter(v => {
+      if (!v.sub_category) return false;
+      const key = v.sub_category.toLowerCase().replace(/[\s&]+/g,'_');
+      return key === activeCat || v.sub_category.toLowerCase() === catConfig.label.toLowerCase();
+    });
+  }
+  if (activeSub !== 'All') list = list.filter(v=>v.sub_category===activeSub);
+  list = applyFilters(list);
+  if (!list.length) { empty('vendor-list', false); return; }
+  const visible = list.slice(0, vendorsShown);
+  document.getElementById('vendor-list').innerHTML = visible.map(v=>{
+    const s=vendorStyle(v);
+    const open = isVendorOpen(v);
+    return `<div class="vendor-card fade-in" onclick="showModal('${v.id}')">
+      <div class="vendor-icon" style="background:${s.bg};${v.image_url?'background:url('+v.image_url+') center/cover;':''}">${v.image_url?'':'<i class="'+s.icon+'" style="color:'+s.ic+';font-size:24px;"></i>'}</div>
+      <div class="vendor-info">
+        <div class="vendor-name">${v.name}</div>
+        <div class="vendor-type">${v.sub_category||v.category}${v.experience_years?' · '+v.experience_years+' yrs':''}</div>
+        <div class="vendor-tags">
+          ${v.is_verified?'<span class="vtag vtag-v">Verified</span>':''}
+          <span class="vtag vtag-o" style="${open?'':'background:#fef2f2;color:#dc2626;'}">${open?'Open':'Closed'}</span>
+          ${v.is_featured?'<span class="vtag vtag-f">Featured</span>':''}
+          ${getDistanceBadge(v)}
+          ${v.category==='kids'&&v.age_group_min?'<span class="vtag" style="background:#FFF0F5;color:#C4388A;">Ages '+v.age_group_min+'–'+v.age_group_max+'</span>':''}
+          ${v.category==='kids'&&v.has_trial_class?'<span class="vtag" style="background:#f0fdf4;color:#16a34a;">Free trial</span>':''}
+          ${v.category==='kids'&&v.has_transport?'<span class="vtag" style="background:#EBF4FF;color:#1C6EA4;">Transport</span>':''}
+        </div>
+      </div>
+      <div class="vendor-right">
+        <div class="vendor-rating"><i class="ri-star-fill"></i> ${v.rating||'New'}</div>
+        <div class="vendor-dist"><i class="ri-map-pin-2-line"></i> ${getVendorDistance(v) || v.area}</div>
+      </div>
+      <i class="ri-arrow-right-s-line" style="color:#cbd5e1;font-size:20px;"></i>
+    </div>`;}).join('');
+  if (list.length > vendorsShown) {
+    document.getElementById('vendor-list').innerHTML += `
+      <div style="text-align:center;padding:16px 0;">
+        <button onclick="loadMore()" style="padding:12px 32px;background:var(--white);border:1.5px solid var(--border);border-radius:12px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:var(--indigo);cursor:pointer;transition:all .15s;"
+         onmouseover="this.style.borderColor='var(--saffron)';this.style.color='var(--saffron)'"
+         onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--indigo)'">
+          Show more (${list.length - vendorsShown} remaining)
+        </button>
+      </div>`;
+  }
+}
+
+function loadMore() {
+  vendorsShown += VENDORS_PER_PAGE;
+  renderList();
+}
+
+function empty(id, isFeat) {
+  document.getElementById(id).innerHTML =
+    `<div class="empty" ${isFeat?'style="grid-column:1/-1"':''}><div class="empty-icon">📍</div>
+    <div class="empty-title">No vendors in this category yet</div>
+    <div class="empty-sub">Check back soon — we're adding new businesses every day!</div></div>`;
+}
+
+function showModal(id) {
+  currentVendor = vendors.find(x=>String(x.id)===String(id)) || null;
+  if (currentVendor) setTimeout(updateSaveButton, 50);
+  const v = vendors.find(x=>String(x.id)===String(id));
+  if (!v) return;
+  const s = vendorStyle(v);
+  if (v.image_url) {
+    document.getElementById('modal-img').style.background = `url(${v.image_url}) center/cover`;
+    document.getElementById('modal-img').innerHTML = '';
+  } else {
+    document.getElementById('modal-img').style.background = s.bg;
+    document.getElementById('modal-img').innerHTML = `<i class="${s.icon}" style="color:${s.ic};font-size:54px;"></i>`;
+  }
+  document.getElementById('modal-name').textContent = v.name;
+  document.getElementById('modal-type').textContent = v.sub_category||v.category;
+  const vDist = getVendorDistance(v);
+  document.getElementById('modal-stats').innerHTML = `
+    <div class="mstat"><div class="mstat-val" style="color:#FFAA00;">★ ${v.rating||'New'}</div><div class="mstat-lbl">${v.review_count||0} reviews</div></div>
+    <div class="mstat"><div class="mstat-val" style="color:#F26B1D;font-size:13px;">${vDist || v.area}</div><div class="mstat-lbl">${vDist ? v.area : 'Area'}</div></div>
+    <div class="mstat"><div class="mstat-val" style="color:${isVendorOpen(v)?'#16a34a':'#dc2626'};">${isVendorOpen(v)?'Open':'Closed'}</div><div class="mstat-lbl">Status</div></div>`;
+  document.getElementById('modal-details').innerHTML = `
+    <div class="modal-detail-row"><i class="ri-phone-line"></i><span class="mdlbl">Phone</span><span class="mdval link" onclick="window.location.href='tel:${v.phone_primary}'">${v.phone_primary}</span></div>
+    ${v.address_line?`<div class="modal-detail-row"><i class="ri-map-pin-2-line"></i><span class="mdlbl">Address</span><span class="mdval">${v.address_line}, ${v.area}</span></div>`:''}
+    ${v.working_hours?`<div class="modal-detail-row"><i class="ri-time-line"></i><span class="mdlbl">Hours</span><span class="mdval">${typeof v.working_hours==='object'?Object.values(v.working_hours)[0]:v.working_hours}</span></div>`:''}
+    ${v.experience_years?`<div class="modal-detail-row"><i class="ri-user-star-line"></i><span class="mdlbl">Experience</span><span class="mdval">${v.experience_years} years</span></div>`:''}
+    ${v.languages?`<div class="modal-detail-row"><i class="ri-translate-line"></i><span class="mdlbl">Languages</span><span class="mdval">${Array.isArray(v.languages)?v.languages.join(', '):v.languages}</span></div>`:''}`;
+  const svcs = Array.isArray(v.services)?v.services:[];
+  document.getElementById('modal-services').innerHTML = svcs.length
+    ? svcs.map(s=>`<span class="service-chip">${s}</span>`).join('')
+    : '<span style="font-size:12px;color:#94a3b8;">No services listed yet</span>';
+  // Kids-specific info
+  const kidsInfoEl = document.getElementById('modal-kids-info');
+  if (v.category === 'kids') {
+    let kidsHtml = '';
+    if (v.age_group_min) kidsHtml += `<span class="service-chip" style="background:#FFF0F5;color:#C4388A;"><i class="ri-user-heart-line" style="font-size:12px;"></i> Ages ${v.age_group_min}–${v.age_group_max || '16'}</span>`;
+    if (v.fee_range) kidsHtml += `<span class="service-chip" style="background:#FFF8E0;color:#B8860B;"><i class="ri-money-rupee-circle-line" style="font-size:12px;"></i> ${v.fee_range}</span>`;
+    if (v.batch_timings) kidsHtml += `<span class="service-chip" style="background:#EBF4FF;color:#1C6EA4;"><i class="ri-time-line" style="font-size:12px;"></i> ${v.batch_timings}</span>`;
+    if (v.has_trial_class) kidsHtml += `<span class="service-chip" style="background:#f0fdf4;color:#16a34a;"><i class="ri-gift-line" style="font-size:12px;"></i> Free trial class</span>`;
+    if (v.has_transport) kidsHtml += `<span class="service-chip" style="background:#E0F5FF;color:#0B7A8B;"><i class="ri-bus-line" style="font-size:12px;"></i> Pick-up / drop available</span>`;
+    if (v.gender_pref) kidsHtml += `<span class="service-chip"><i class="ri-group-line" style="font-size:12px;"></i> ${v.gender_pref}</span>`;
+    if (v.safety_features) kidsHtml += `<span class="service-chip" style="background:#f0fdf4;color:#16a34a;"><i class="ri-shield-check-line" style="font-size:12px;"></i> ${Array.isArray(v.safety_features)?v.safety_features.join(', '):v.safety_features}</span>`;
+    if (kidsHtml) {
+      kidsInfoEl.style.display = 'block';
+      document.getElementById('modal-kids-details').innerHTML = kidsHtml;
+    } else { kidsInfoEl.style.display = 'none'; }
+  } else { kidsInfoEl.style.display = 'none'; }
+  const callBtn = document.getElementById('modal-call');
+  callBtn.innerHTML = `<i class="ri-phone-line"></i> ${v.phone_primary}`;
+  callBtn.onclick = ()=> window.location.href=`tel:${v.phone_primary}`;
+  document.getElementById('modal-overlay').classList.add('open');
+  history.replaceState(null, '', '#vendor=' + v.id);
+  const profileSlug = v.slug || makeSlug(v.name, v.area);
+  document.getElementById('modal-profile-link').href = '/vendor.html?slug=' + profileSlug;
+  selectedRating = 0;
+  document.querySelectorAll('.star-pick').forEach(s => s.classList.remove('on'));
+  document.getElementById('review-form').classList.remove('open');
+  document.getElementById('review-text').value = '';
+  if (currentUser) {
+    document.getElementById('write-review-label').textContent = 'Write a review';
+  } else {
+    document.getElementById('write-review-label').textContent = 'Sign in to write a review';
+  }
+  loadReviews(v.id);
+  loadVendorDeals(v.id);
+}
+
+function closeModal(e) {
+  if (e.target===document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+    history.replaceState(null, '', window.location.pathname);
+  }
+}
+
+function handleSearch(q) {
+  if (!q.trim()) { renderList(); return; }
+  const lo = q.toLowerCase();
+  const res = vendors.filter(v=>
+    v.name.toLowerCase().includes(lo)||
+    (v.sub_category&&v.sub_category.toLowerCase().includes(lo))||
+    v.category.toLowerCase().includes(lo)||
+    (v.area&&v.area.toLowerCase().includes(lo))||
+    (Array.isArray(v.services)&&v.services.some(s=>s.toLowerCase().includes(lo)))
+  );
+  document.getElementById('vendor-list').innerHTML = res.length
+    ? res.map(v=>{const s=vendorStyle(v);const open=isVendorOpen(v);return `
+      <div class="vendor-card fade-in" onclick="showModal('${v.id}')">
+        <div class="vendor-icon" style="background:${s.bg};${v.image_url?'background:url('+v.image_url+') center/cover;':''}">${v.image_url?'':'<i class="'+s.icon+'" style="color:'+s.ic+';font-size:24px;"></i>'}</div>
+        <div class="vendor-info">
+          <div class="vendor-name">${v.name}</div>
+          <div class="vendor-type">${v.sub_category||v.category} · ${v.area}</div>
+          <div class="vendor-tags">${v.is_verified?'<span class="vtag vtag-v">Verified</span>':''}<span class="vtag vtag-o" style="${open?'':'background:#fef2f2;color:#dc2626;'}">${open?'Open':'Closed'}</span>${getDistanceBadge(v)}</div>
+        </div>
+        <div class="vendor-right">
+          <div class="vendor-rating"><i class="ri-star-fill"></i> ${v.rating||'New'}</div>
+        </div>
+        <i class="ri-arrow-right-s-line" style="color:#cbd5e1;font-size:20px;"></i>
+      </div>`;}).join('')
+    : `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">No results for "${escHtml(q)}"</div><div class="empty-sub">Try plumber, food, electrician or an area name</div></div>`;
+}
+
+// ── GOOGLE AUTH ──
+async function signInWithGoogle() {
+  if (!sb) { toast('Sign in requires a live connection. Deploy the app first.'); return; }
+  await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin }
+  });
+}
+
+async function signOut(e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  console.log('[Lokalii] Sign out initiated...');
+  
+  // 1. Force clear all local state FIRST (so UI updates even if API fails)
+  currentUser = null;
+  savedVendorIds = [];
+  
+  // 2. Reset UI immediately
+  document.getElementById('signin-btn').style.display = 'flex';
+  document.getElementById('user-menu-wrap').style.display = 'none';
+  document.getElementById('user-dropdown').style.display = 'none';
+  document.getElementById('user-avatar-img').style.display = 'none';
+  document.getElementById('user-avatar-img').src = '';
+  document.getElementById('user-initials').style.display = '';
+  document.getElementById('user-initials').textContent = '?';
+  
+  // 3. Call Supabase signOut (non-blocking — UI already reset)
+  if (sb) {
+    try {
+      const { error } = await sb.auth.signOut({ scope: 'local' });
+      if (error) console.warn('[Lokalii] Supabase signOut error:', error.message);
+      else console.log('[Lokalii] Supabase session cleared');
+    } catch(err) {
+      console.warn('[Lokalii] signOut exception:', err);
+    }
+  }
+  
+  // 4. Clear any leftover Supabase tokens from localStorage
+  try {
+    Object.keys(localStorage).forEach(key => {
+      if (key.startsWith('sb-') || key.includes('supabase')) {
+        localStorage.removeItem(key);
+      }
+    });
+  } catch(err) {}
+  
+  toast('Signed out');
+  console.log('[Lokalii] Sign out complete');
+}
+
+// Attach sign-out button listener after DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('btn-signout');
+  if (btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      signOut(e);
+    });
+  }
+});
+// Fallback: if DOM already loaded
+if (document.readyState !== 'loading') {
+  const btn = document.getElementById('btn-signout');
+  if (btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      signOut(e);
+    });
+  }
+}
+
+function toggleUserMenu() {
+  const dd = document.getElementById('user-dropdown');
+  dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+}
+
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('user-menu-wrap');
+  const dropdown = document.getElementById('user-dropdown');
+  // Only close dropdown if click is OUTSIDE the entire menu wrap
+  if (wrap && dropdown && !wrap.contains(e.target)) {
+    dropdown.style.display = 'none';
+  }
+});
+
+function updateAuthUI(user) {
+  const signinBtn = document.getElementById('signin-btn');
+  const menuWrap = document.getElementById('user-menu-wrap');
+  if (user) {
+    signinBtn.style.display = 'none';
+    menuWrap.style.display = 'block';
+    const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
+    const avatar = user.user_metadata?.avatar_url;
+    document.getElementById('drop-name').textContent = name;
+    document.getElementById('drop-email').textContent = user.email || '';
+    document.getElementById('user-initials').textContent = name.charAt(0).toUpperCase();
+    if (avatar) {
+      document.getElementById('user-avatar-img').src = avatar;
+      document.getElementById('user-avatar-img').style.display = 'block';
+      document.getElementById('user-initials').style.display = 'none';
+    } else {
+      document.getElementById('user-avatar-img').style.display = 'none';
+      document.getElementById('user-initials').style.display = '';
+    }
+  } else {
+    signinBtn.style.display = 'flex';
+    menuWrap.style.display = 'none';
+    document.getElementById('user-dropdown').style.display = 'none';
+    document.getElementById('user-avatar-img').style.display = 'none';
+    document.getElementById('user-avatar-img').src = '';
+    document.getElementById('user-initials').style.display = '';
+    document.getElementById('user-initials').textContent = '?';
+  }
+}
+
+// ── SAVED VENDORS ──
+let savedVendorIds = [];
+let currentUser = null;
+
+async function loadSavedVendors(userId) {
+  if (!sb) return;
+  try {
+    const { data } = await sb.from('saved_vendors').select('vendor_id').eq('user_id', userId);
+    savedVendorIds = (data || []).map(r => String(r.vendor_id));
+  } catch(e) { savedVendorIds = []; }
+}
+
+async function toggleSaveVendor() {
+  if (!currentUser) { signInWithGoogle(); return; }
+  if (!currentVendor || !sb) return;
+  const vid = String(currentVendor.id);
+  const btn = document.getElementById('save-vendor-btn');
+  const lbl = document.getElementById('save-btn-label');
+  if (savedVendorIds.includes(vid)) {
+    await sb.from('saved_vendors').delete().eq('user_id', currentUser.id).eq('vendor_id', vid);
+    savedVendorIds = savedVendorIds.filter(x => x !== vid);
+    btn.innerHTML = '<i class="ri-heart-3-line"></i> <span id="save-btn-label">Save</span>';
+    toast('Removed from saved');
+  } else {
+    await sb.from('saved_vendors').insert([{ user_id: currentUser.id, vendor_id: vid }]);
+    savedVendorIds.push(vid);
+    btn.innerHTML = '<i class="ri-heart-fill" style="color:#dc2626;"></i> <span id="save-btn-label">Saved</span>';
+    toast('Saved!', 'success');
+  }
+}
+
+function updateSaveButton() {
+  if (!currentVendor) return;
+  const isSaved = savedVendorIds.includes(String(currentVendor.id));
+  const btn = document.getElementById('save-vendor-btn');
+  if (isSaved) {
+    btn.innerHTML = '<i class="ri-heart-fill" style="color:#dc2626;"></i> <span id="save-btn-label">Saved</span>';
+  } else {
+    btn.innerHTML = '<i class="ri-heart-3-line"></i> <span id="save-btn-label">Save</span>';
+  }
+}
+
+async function showSaved() {
+  if (!currentUser) {
+    // Show message instead of forcing sign-in
+    document.getElementById('nearby-title').innerHTML = '<i class="ri-heart-fill" style="color:#dc2626;"></i> Your saved vendors';
+    document.getElementById('sub-cats').innerHTML = '';
+    document.getElementById('vendor-list').innerHTML = '<div class="empty"><div class="empty-icon">🔐</div><div class="empty-title">Sign in to save vendors</div><div class="empty-sub">Sign in with Google to save your favourite vendors and access them anytime</div></div>';
+    return;
+  }
+  const saved = vendors.filter(v => savedVendorIds.includes(String(v.id)));
+  document.getElementById('nearby-title').innerHTML = '<i class="ri-heart-fill" style="color:#dc2626;"></i> Your saved vendors';
+  document.getElementById('sub-cats').innerHTML = '';
+  if (!saved.length) {
+    document.getElementById('vendor-list').innerHTML = '<div class="empty"><div class="empty-icon">♡</div><div class="empty-title">No saved vendors yet</div><div class="empty-sub">Tap the heart icon on any vendor to save them here</div></div>';
+    return;
+  }
+  document.getElementById('vendor-list').innerHTML = saved.map(v => {
+    const s = vendorStyle(v);
+    const open = isVendorOpen(v);
+    return `<div class="vendor-card fade-in" onclick="showModal('${v.id}')">
+      <div class="vendor-icon" style="background:${s.bg};${v.image_url?'background:url('+v.image_url+') center/cover;':''}">${v.image_url?'':'<i class="'+s.icon+'" style="color:'+s.ic+';font-size:24px;"></i>'}</div>
+      <div class="vendor-info">
+        <div class="vendor-name">${v.name}</div>
+        <div class="vendor-type">${v.sub_category||v.category} · ${v.area}</div>
+        <div class="vendor-tags">${v.is_verified?'<span class="vtag vtag-v">Verified</span>':''}<span class="vtag vtag-o" style="${open?'':'background:#fef2f2;color:#dc2626;'}">${open?'Open':'Closed'}</span>${getDistanceBadge(v)}</div>
+      </div>
+      <div class="vendor-right">
+        <div class="vendor-rating"><i class="ri-star-fill"></i> ${v.rating||'New'}</div>
+        <div class="vendor-dist"><i class="ri-map-pin-2-line"></i> ${getVendorDistance(v) || v.area}</div>
+      </div>
+      <i class="ri-arrow-right-s-line" style="color:#cbd5e1;font-size:20px;"></i>
+    </div>`;}).join('');
+}
+
+// ── AUTH STATE LISTENER ──
+if (sb) {
+  sb.auth.onAuthStateChange(async (event, session) => {
+    currentUser = session?.user || null;
+    updateAuthUI(currentUser);
+    if (currentUser) {
+      await loadSavedVendors(currentUser.id);
+    }
+  });
+
+  // Check existing session on load
+  sb.auth.getSession().then(({ data: { session } }) => {
+    currentUser = session?.user || null;
+    updateAuthUI(currentUser);
+    if (currentUser) loadSavedVendors(currentUser.id);
+  });
+}
+
+function toast(msg, type='') {
+  let t = document.getElementById('toast-msg');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast-msg';
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:11px 18px;border-radius:12px;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;color:#fff;z-index:9999;transition:all .3s;transform:translateY(60px);opacity:0;pointer-events:none;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.background = type==='success' ? '#16a34a' : '#1C2B5E';
+  t.style.transform = 'translateY(0)';
+  t.style.opacity = '1';
+  setTimeout(() => { t.style.transform='translateY(60px)'; t.style.opacity='0'; }, 2500);
+}
+
+
+// ── REVIEWS ──
+let selectedRating = 0;
+let reviewsVendorId = null;
+
+function toggleReviewForm() {
+  if (!currentUser) {
+    document.getElementById('write-review-label').textContent = 'Sign in to write a review';
+    setTimeout(() => signInWithGoogle(), 300);
+    return;
+  }
+  const form = document.getElementById('review-form');
+  form.classList.toggle('open');
+}
+
+function setRating(r) {
+  selectedRating = r;
+  document.querySelectorAll('.star-pick').forEach((s,i) => {
+    s.classList.toggle('on', i < r);
+  });
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadReviews(vendorId) {
+  reviewsVendorId = vendorId;
+  const el = document.getElementById('reviews-list');
+  if (!sb) { el.innerHTML = '<div class="no-reviews">Reviews available on live site</div>'; return; }
+  el.innerHTML = '<div class="no-reviews">Loading reviews...</div>';
+  try {
+    const { data, error } = await sb
+      .from('reviews')
+      .select('*')
+      .eq('vendor_id', vendorId)
+      .order('created_at', { ascending: false })
+      .limit(10);
+    if (error) {
+      if (error.code === '42P01' || error.message?.includes('does not exist')) {
+        el.innerHTML = '<div class="no-reviews">Reviews coming soon</div>';
+      } else {
+        throw error;
+      }
+      return;
+    }
+    if (!data || !data.length) {
+      el.innerHTML = '<div class="no-reviews">No reviews yet — be the first to review!</div>';
+      return;
+    }
+    el.innerHTML = data.map(r => {
+      const stars = Array.from({length:5},(_,i) =>
+        `<span class="${i < r.rating ? 'star-filled' : 'star-empty'}">★</span>`).join('');
+      const name = escHtml(r.user_name || 'User');
+      const initials = name.charAt(0).toUpperCase();
+      const date = new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+      return `<div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar">${r.user_avatar ? `<img src="${escHtml(r.user_avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" onerror="this.style.display='none';this.parentNode.textContent='${initials}'">` : initials}</div>
+          <div class="review-meta">
+            <div class="review-name">${name}</div>
+            <div class="review-date">${date}</div>
+          </div>
+          <div class="review-stars">${stars}</div>
+        </div>
+        ${r.comment ? `<div class="review-text">${escHtml(r.comment)}</div>` : ''}
+      </div>`;
+    }).join('');
+  } catch(e) {
+    console.error('Reviews load error:', e);
+    el.innerHTML = '<div class="no-reviews">Could not load reviews — please try again later</div>';
+  }
+}
+
+async function submitReview() {
+  if (!currentUser) { signInWithGoogle(); return; }
+  if (!selectedRating) { toast('Please select a star rating', 'error'); return; }
+  if (!reviewsVendorId) return;
+  const comment = document.getElementById('review-text').value.trim();
+  const btn = document.getElementById('submit-review-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+  try {
+    const { error } = await sb.from('reviews').insert([{
+      vendor_id: reviewsVendorId,
+      user_id: currentUser.id,
+      user_name: currentUser.user_metadata?.full_name || currentUser.email?.split('@')[0] || 'User',
+      user_avatar: currentUser.user_metadata?.avatar_url || null,
+      rating: selectedRating,
+      comment: comment || null,
+    }]);
+    if (error) throw error;
+    // Update vendor rating in vendors table
+    const { data: reviews } = await sb.from('reviews').select('rating').eq('vendor_id', reviewsVendorId);
+    if (reviews?.length) {
+      const avg = (reviews.reduce((a,b) => a + b.rating, 0) / reviews.length).toFixed(1);
+      await sb.from('vendors').update({ rating: avg, review_count: reviews.length }).eq('id', reviewsVendorId);
+    }
+    document.getElementById('review-text').value = '';
+    selectedRating = 0;
+    document.querySelectorAll('.star-pick').forEach(s => s.classList.remove('on'));
+    document.getElementById('review-form').classList.remove('open');
+    await loadReviews(reviewsVendorId);
+    await load();
+    toast('Review submitted!', 'success');
+  } catch(e) {
+    console.error(e);
+    toast(e.code === '23505' ? 'You already reviewed this vendor' : 'Submit failed', 'error');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Submit review';
+}
+
+
+// ── WHATSAPP INTEGRATION ──
+function openWhatsApp() {
+  if (!currentVendor) return;
+  const v = currentVendor;
+  const s = vendorStyle(v);
+
+  // Populate modal
+  document.getElementById('wa-vendor-icon').style.background = s.bg;
+  document.getElementById('wa-vendor-icon').innerHTML = `<i class="${s.icon}" style="color:${s.ic};font-size:18px;"></i>`;
+  document.getElementById('wa-vendor-name').textContent = v.name;
+  document.getElementById('wa-vendor-type').textContent = v.sub_category || v.category;
+
+  // Pre-fill name from Google account
+  if (currentUser) {
+    document.getElementById('wa-your-name').value = currentUser.user_metadata?.full_name || '';
+  }
+
+  // Populate services dropdown
+  const svcEl = document.getElementById('wa-service');
+  svcEl.innerHTML = '<option value="">Select a service</option>';
+  const services = Array.isArray(v.services) ? v.services : [];
+  services.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    svcEl.appendChild(opt);
+  });
+  if (!services.length) {
+    const opt = document.createElement('option');
+    opt.value = 'General enquiry';
+    opt.textContent = 'General enquiry';
+    svcEl.appendChild(opt);
+  }
+
+  // Pre-fill default message
+  document.getElementById('wa-message').value = '';
+
+  document.getElementById('wa-overlay').classList.add('open');
+}
+
+function sendWhatsApp() {
+  if (!currentVendor) return;
+  const v = currentVendor;
+  const name = document.getElementById('wa-your-name').value.trim();
+  const service = document.getElementById('wa-service').value;
+  const message = document.getElementById('wa-message').value.trim();
+
+  if (!name) {
+    document.getElementById('wa-your-name').style.borderColor = '#dc2626';
+    document.getElementById('wa-your-name').focus();
+    return;
+  }
+
+  // Build the WhatsApp message
+  const lines = [];
+  lines.push(`Hi ${v.name},`);
+  lines.push('');
+  lines.push(`I found your listing on *Lokalii* and would like to enquire.`);
+  lines.push('');
+  if (service) lines.push(`*Service needed:* ${service}`);
+  if (message) lines.push(`*Details:* ${message}`);
+  lines.push('');
+  lines.push(`*My name:* ${name}`);
+  lines.push('');
+  lines.push('_Sent via Lokalii.in_');
+
+  const text = lines.join('\n');
+  const phone = (v.phone_whatsapp || v.phone_primary || '').replace(/[^0-9]/g,'');
+
+  if (!phone) {
+    toast('No phone number available for this vendor', 'error');
+    return;
+  }
+
+  // Add country code if missing
+  const fullPhone = phone.startsWith('91') ? phone : '91' + phone;
+  const waUrl = `https://wa.me/${fullPhone}?text=${encodeURIComponent(text)}`;
+
+  window.open(waUrl, '_blank');
+  document.getElementById('wa-overlay').classList.remove('open');
+  toast('Opening WhatsApp...', 'success');
+}
+
+function closeWaModal(e) {
+  if (e.target === document.getElementById('wa-overlay')) {
+    document.getElementById('wa-overlay').classList.remove('open');
+  }
+}
+
+
+// ── PWA INSTALL ──
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const dismissed = localStorage.getItem('pwa-dismissed');
+  if (!dismissed) {
+    setTimeout(() => {
+      document.getElementById('pwa-banner').classList.add('show');
+    }, 3000);
+  }
+});
+
+const pwaInstallBtn = document.getElementById('pwa-install-btn');
+if (pwaInstallBtn) pwaInstallBtn.addEventListener('click', async () => {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isAndroid = /android/i.test(navigator.userAgent);
+
+  if (deferredPrompt) {
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('pwa-banner').classList.remove('show');
+      if (outcome === 'accepted') {
+        toast('Lokalii added to home screen!', 'success');
+      }
+      return;
+    } catch(e) {
+      deferredPrompt = null;
+    }
+  }
+
+  // Fallback — show manual instructions
+  document.getElementById('pwa-banner').classList.remove('show');
+  if (isIOS) {
+    showPwaInstructions('ios');
+  } else if (isAndroid) {
+    showPwaInstructions('android');
+  } else {
+    showPwaInstructions('desktop');
+  }
+});
+
+function showPwaInstructions(platform) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;display:flex;align-items:flex-end;justify-content:center;padding:20px;';
+  const msgs = {
+    ios: { title: 'Install on iPhone', steps: ['Tap the <strong>Share button</strong> (□↑) at the bottom of Safari', 'Scroll down and tap <strong>"Add to Home Screen"</strong>', 'Tap <strong>Add</strong> — Lokalii appears on your home screen!'], note: 'Use Safari browser for best results' },
+    android: { title: 'Install on Android', steps: ['Tap the <strong>3-dot menu</strong> (⋮) in Chrome top right', 'Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>', 'Tap <strong>Add</strong> — Lokalii appears on your home screen!'], note: 'Use Chrome browser for best results' },
+    desktop: { title: 'Install Lokalii', steps: ['Click the <strong>install icon</strong> (⊕) in your browser address bar', 'Click <strong>Install</strong> in the popup', 'Lokalii opens as a standalone app!'], note: 'Works on Chrome and Edge' },
+  };
+  const m = msgs[platform];
+  overlay.innerHTML = `<div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:440px;padding:24px;font-family:'Outfit',system-ui,sans-serif;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div style="font-size:17px;font-weight:800;color:#1C2B5E;">${m.title}</div>
+      <button onclick="this.closest('[style*=fixed]').remove()" style="background:#F5F4F0;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;">×</button>
+    </div>
+    ${m.steps.map((s,i) => `<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;">
+      <div style="width:26px;height:26px;border-radius:50%;background:#1C2B5E;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</div>
+      <div style="font-size:13px;color:#1a1a1a;line-height:1.6;padding-top:3px;">${s}</div>
+    </div>`).join('')}
+    <div style="background:#FFF0E0;border-radius:10px;padding:10px 12px;font-size:12px;color:#854d0e;margin-top:6px;">💡 ${m.note}</div>
+  </div>`;
+  overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+function dismissPWA() {
+  document.getElementById('pwa-banner').classList.remove('show');
+  localStorage.setItem('pwa-dismissed', '1');
+}
+
+window.addEventListener('appinstalled', () => {
+  toast('Lokalii installed successfully!', 'success');
+  document.getElementById('pwa-banner').classList.remove('show');
+});
+
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('/sw.js');
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            newWorker.postMessage('skipWaiting');
+            window.location.reload();
+          }
+        });
+      });
+    } catch(e) {}
+  });
+}
+function switchCat(id) { activeCat=id; activeSub='All'; vendorsShown=VENDORS_PER_PAGE; activeFilters.trialClass=false; activeFilters.hasTransport=false; renderCats(); renderFilters(); load(); window.scrollTo({top:0,behavior:'smooth'}); }
+function switchSub(s) { activeSub=s; vendorsShown=VENDORS_PER_PAGE; renderSubCats(); renderList(); }
+
+function mnavGo(tab) {
+  document.querySelectorAll('.mnav-item').forEach(el=>el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  switch(tab) {
+    case 'home':
+      activeCat='all'; activeSub='All'; renderCats(); load();
+      window.scrollTo({top:0,behavior:'smooth'});
+      break;
+    case 'search':
+      const heroInput = document.getElementById('hero-input');
+      heroInput.focus();
+      heroInput.scrollIntoView({behavior:'smooth',block:'center'});
+      break;
+    case 'explore':
+      document.getElementById('cats-grid').scrollIntoView({behavior:'smooth',block:'start'});
+      break;
+    case 'saved':
+      showSaved();
+      document.getElementById('vendor-list').scrollIntoView({behavior:'smooth',block:'start'});
+      break;
+    case 'profile':
+      if (currentUser) { toggleUserMenu(); }
+      else { signInWithGoogle(); }
+      break;
+  }
+}
+
+function viewAll() {
+  document.getElementById('vendor-list').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+
+function toggleFilter(key) {
+  activeFilters[key] = !activeFilters[key];
+  renderFilters();
+  renderList();
+}
+
+function applyFilters(list) {
+  let result = [...list];
+  if (activeFilters.verified) result = result.filter(v => v.is_verified);
+  if (activeFilters.openNow) result = result.filter(v => isVendorOpen(v));
+  if (activeFilters.trialClass) result = result.filter(v => v.has_trial_class);
+  if (activeFilters.hasTransport) result = result.filter(v => v.has_transport);
+  // Within 5km radius filter
+  if (activeFilters.nearby && userLat) {
+    result = result.filter(v => {
+      if (!v.lat || !v.lng) return false;
+      return getDistance(userLat, userLng, v.lat, v.lng) <= 5;
+    });
+  }
+  // Always sort by distance when location is set (nearest first)
+  if (userLat) {
+    result.sort((a, b) => {
+      const da = (a.lat && a.lng) ? getDistance(userLat, userLng, a.lat, a.lng) : 999;
+      const db = (b.lat && b.lng) ? getDistance(userLat, userLng, b.lat, b.lng) : 999;
+      return da - db;
+    });
+  }
+  // Top rated overrides distance sort if selected
+  if (activeFilters.topRated) result.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  return result;
+}
+
+function parseTime(str) {
+  if (!str) return null;
+  str = str.trim().toLowerCase();
+  if (str === 'closed') return null;
+  const match = str.match(/^(\d{1,2}):?(\d{2})?\s*(am|pm)?$/i);
+  if (!match) return null;
+  let h = parseInt(match[1]);
+  const m = parseInt(match[2] || '0');
+  const ampm = (match[3] || '').toLowerCase();
+  if (ampm === 'pm' && h < 12) h += 12;
+  if (ampm === 'am' && h === 12) h = 0;
+  return h * 60 + m;
+}
+
+function isVendorOpen(v) {
+  if (!v.working_hours) return true;
+  const wh = typeof v.working_hours === 'object' ? v.working_hours : {};
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun
+  const currentMin = now.getHours() * 60 + now.getMinutes();
+  let slot = '';
+  if (day === 0) {
+    slot = wh.sun || '';
+  } else if (day === 6) {
+    slot = wh.sat || wh.mon_fri || '';
+  } else {
+    slot = wh.mon_fri || '';
+  }
+  if (!slot) return true;
+  if (slot.toLowerCase() === 'closed') return false;
+  const parts = slot.split(/[–\-—]/);
+  if (parts.length < 2) return true;
+  const open = parseTime(parts[0]);
+  const close = parseTime(parts[1]);
+  if (open === null || close === null) return true;
+  return currentMin >= open && currentMin <= close;
+}
+
+// ── DEALS ──
+let allDeals = [];
+
+async function loadDeals() {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb
+      .from('deals')
+      .select('*')
+      .eq('is_active', true)
+      .gte('valid_until', new Date().toISOString().split('T')[0])
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    allDeals = data || [];
+    renderDeals();
+  } catch(e) {
+    console.log('Deals table not found or empty — skipping deals section');
+    allDeals = [];
+    document.getElementById('deals-section').style.display = 'none';
+  }
+}
+
+function renderDeals() {
+  const section = document.getElementById('deals-section');
+  const scroll = document.getElementById('deals-scroll');
+  let deals = allDeals;
+  if (activeCat !== 'all') {
+    deals = deals.filter(d => {
+      const v = vendors.find(x => String(x.id) === String(d.vendor_id));
+      return v && v.category === activeCat;
+    });
+  }
+  if (!deals.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  scroll.innerHTML = deals.map(d => {
+    const v = vendors.find(x => String(x.id) === String(d.vendor_id));
+    const s = v ? sty(v.category) : { bg:'#EBF4FF', ic:'#1C2B5E', icon:'ri-store-line' };
+    const validUntil = d.valid_until ? new Date(d.valid_until).toLocaleDateString('en-IN', { day:'numeric', month:'short' }) : '';
+    const isNew = d.created_at && (Date.now() - new Date(d.created_at).getTime()) < 3*24*60*60*1000;
+    const badgeClass = isNew ? 'new' : 'hot';
+    const badgeText = isNew ? 'NEW' : (d.badge_text || 'OFFER');
+    return `<div class="deal-card fade-in" onclick="viewDeal('${d.id}')">
+      <div class="deal-img">
+        ${d.image_url
+          ? `<img src="${d.image_url}" alt="${escHtml(d.title)}" loading="lazy">`
+          : `<div class="deal-img-placeholder"><i class="ri-price-tag-3-line"></i><span>${escHtml(d.discount_text || 'Special Offer')}</span></div>`}
+        <span class="deal-badge ${badgeClass}">${badgeText}</span>
+        ${validUntil ? `<span class="deal-validity">Valid till ${validUntil}</span>` : ''}
+      </div>
+      <div class="deal-body">
+        <div class="deal-vendor">
+          <div class="deal-vendor-icon" style="background:${s.bg};"><i class="${s.icon}" style="color:${s.ic};font-size:13px;"></i></div>
+          <span class="deal-vendor-name">${v ? escHtml(v.name) : 'Unknown vendor'}</span>
+        </div>
+        <div class="deal-title">${escHtml(d.title)}</div>
+        ${d.description ? `<div class="deal-desc">${escHtml(d.description)}</div>` : ''}
+        <div class="deal-footer">
+          <span class="deal-discount">${escHtml(d.discount_text || '')}</span>
+          <span class="deal-area"><i class="ri-map-pin-2-line"></i> ${v ? escHtml(v.area) : ''}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function scrollDeals(dir) {
+  const el = document.getElementById('deals-scroll');
+  el.scrollBy({ left: dir * 300, behavior: 'smooth' });
+}
+
+function viewDeal(dealId) {
+  const d = allDeals.find(x => String(x.id) === String(dealId));
+  if (!d) return;
+  const v = vendors.find(x => String(x.id) === String(d.vendor_id));
+  const s = v ? sty(v.category) : { bg:'#EBF4FF', ic:'#1C2B5E', icon:'ri-store-line' };
+  const imgWrap = document.getElementById('deal-viewer-img-wrap');
+  if (d.image_url) {
+    imgWrap.innerHTML = `<img class="deal-viewer-img" src="${d.image_url}" alt="${escHtml(d.title)}">`;
+  } else {
+    imgWrap.innerHTML = `<div style="height:180px;display:flex;align-items:center;justify-content:center;background:${s.bg};flex-direction:column;gap:8px;">
+      <i class="${s.icon}" style="color:${s.ic};font-size:48px;"></i>
+      <span style="font-size:22px;font-weight:800;color:${s.ic};">${escHtml(d.discount_text || 'Special Offer')}</span>
+    </div>`;
+  }
+  document.getElementById('dv-title').textContent = d.title;
+  document.getElementById('dv-desc').textContent = d.description || '';
+  const validFrom = d.valid_from ? new Date(d.valid_from).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '';
+  const validUntil = d.valid_until ? new Date(d.valid_until).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '';
+  document.getElementById('dv-meta').innerHTML = `
+    ${d.discount_text ? `<span class="deal-viewer-tag" style="color:var(--saffron);"><i class="ri-price-tag-3-fill"></i> ${escHtml(d.discount_text)}</span>` : ''}
+    ${v ? `<span class="deal-viewer-tag" style="color:var(--indigo);"><i class="ri-store-2-line"></i> ${escHtml(v.name)}</span>` : ''}
+    ${validUntil ? `<span class="deal-viewer-tag" style="color:var(--text-secondary);"><i class="ri-calendar-line"></i> ${validFrom ? validFrom+' – ' : 'Till '}${validUntil}</span>` : ''}
+    ${v && v.area ? `<span class="deal-viewer-tag" style="color:var(--text-secondary);"><i class="ri-map-pin-2-line"></i> ${escHtml(v.area)}</span>` : ''}`;
+  const waPhone = v ? (v.phone_whatsapp||v.phone_primary||'').replace(/[^0-9]/g,'') : '';
+  const waFullPhone = waPhone.startsWith('91') ? waPhone : '91'+waPhone;
+  document.getElementById('dv-actions').innerHTML = `
+    ${v ? `<button class="maction maction-outline" onclick="document.getElementById('deal-viewer-overlay').classList.remove('open');showModal('${v.id}')"><i class="ri-store-2-line"></i> View vendor</button>` : ''}
+    ${v && waPhone ? `<button class="maction maction-primary" onclick="window.open('https://wa.me/${waFullPhone}?text=${encodeURIComponent('Hi, I saw your offer on Lokalii and would like to know more!')}','_blank')"><i class="ri-whatsapp-line"></i> Enquire</button>` : ''}`;
+  document.getElementById('deal-viewer-overlay').classList.add('open');
+}
+
+function loadVendorDeals(vendorId) {
+  const section = document.getElementById('modal-deals-section');
+  const list = document.getElementById('modal-deals-list');
+  const vDeals = allDeals.filter(d => String(d.vendor_id) === String(vendorId));
+  if (!vDeals.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  list.innerHTML = vDeals.map(d => {
+    const validUntil = d.valid_until ? new Date(d.valid_until).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '';
+    return `<div class="modal-deal-card" onclick="event.stopPropagation();document.getElementById('modal-overlay').classList.remove('open');viewDeal('${d.id}')">
+      ${d.image_url
+        ? `<img class="modal-deal-img" src="${d.image_url}" alt="${escHtml(d.title)}" loading="lazy">`
+        : `<div class="modal-deal-img-placeholder"><i class="ri-price-tag-3-line" style="font-size:24px;color:var(--mango);"></i><span style="font-size:12px;font-weight:700;color:var(--indigo);">${escHtml(d.discount_text || 'Offer')}</span></div>`}
+      <div class="modal-deal-body">
+        <div class="modal-deal-title">${escHtml(d.title)}</div>
+        <div class="modal-deal-row">
+          <span class="modal-deal-discount">${escHtml(d.discount_text || '')}</span>
+          ${validUntil ? `<span class="modal-deal-validity">Till ${validUntil}</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── GEOLOCATION ──
+const HYDERABAD_AREAS = [
+  {name:'Kukatpally', sub:'Kukatpally Housing Board', lat:17.4949, lng:78.3996},
+  {name:'KPHB', sub:'KPHB Colony, Kukatpally', lat:17.4935, lng:78.3880},
+  {name:'Gachibowli', sub:'Financial District', lat:17.4401, lng:78.3489},
+  {name:'Madhapur', sub:'Hitech City', lat:17.4486, lng:78.3908},
+  {name:'Kondapur', sub:'Near Botanical Garden', lat:17.4583, lng:78.3530},
+  {name:'Miyapur', sub:'Near Miyapur Metro', lat:17.4969, lng:78.3548},
+  {name:'Madinaguda', sub:'Near Madinaguda X Roads', lat:17.4945, lng:78.3650},
+  {name:'Chandanagar', sub:'Chanda Nagar', lat:17.4943, lng:78.3293},
+  {name:'Lingampally', sub:'Near Lingampally Station', lat:17.4916, lng:78.3165},
+  {name:'Nizampet', sub:'Nizampet X Roads', lat:17.5101, lng:78.3833},
+  {name:'Bachupally', sub:'Bachupally', lat:17.5234, lng:78.3730},
+  {name:'Pragathi Nagar', sub:'Near Pragathi Nagar', lat:17.5045, lng:78.3920},
+  {name:'Allwyn Colony', sub:'Kukatpally', lat:17.4870, lng:78.3910},
+  {name:'Moosapet', sub:'Near Moosapet X Roads', lat:17.4748, lng:78.4270},
+  {name:'Ameerpet', sub:'Near Metro Station', lat:17.4375, lng:78.4483},
+  {name:'SR Nagar', sub:'Near ESI Hospital', lat:17.4410, lng:78.4540},
+  {name:'Erragadda', sub:'Near Erragadda', lat:17.4555, lng:78.4315},
+  {name:'Begumpet', sub:'Near Begumpet Airport', lat:17.4440, lng:78.4670},
+  {name:'Secunderabad', sub:'Near Clock Tower', lat:17.4399, lng:78.4983},
+  {name:'Jubilee Hills', sub:'Road No 36', lat:17.4326, lng:78.4071},
+  {name:'Banjara Hills', sub:'Road No 12', lat:17.4156, lng:78.4347},
+  {name:'LB Nagar', sub:'Near LB Nagar Metro', lat:17.3457, lng:78.5522},
+  {name:'Dilsukhnagar', sub:'Near Moosarambagh', lat:17.3688, lng:78.5247},
+  {name:'Uppal', sub:'Near Uppal Metro', lat:17.3996, lng:78.5592},
+  {name:'Kompally', sub:'Near Kompally X Roads', lat:17.5440, lng:78.4833},
+  {name:'Beeramguda', sub:'Near Beeramguda', lat:17.5083, lng:78.3102},
+];
+
+let userLat = null, userLng = null, userArea = 'Hyderabad';
+
+function getDistance(lat1, lng1, lat2, lng2) {
+  if (!lat1 || !lng1 || !lat2 || !lng2) return 999;
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function getVendorDistance(v) {
+  if (!userLat || !v.lat) return null;
+  const d = getDistance(userLat, userLng, v.lat, v.lng);
+  if (d < 0.1) return 'Just around the corner';
+  if (d < 1) return (d * 1000).toFixed(0) + 'm away';
+  if (d < 10) return d.toFixed(1) + 'km away';
+  return d.toFixed(0) + 'km away';
+}
+
+function getDistanceBadge(v) {
+  if (!userLat || !v.lat) return '';
+  const d = getDistance(userLat, userLng, v.lat, v.lng);
+  let color, bg, text;
+  if (d < 1) { color = '#16a34a'; bg = '#f0fdf4'; text = (d * 1000).toFixed(0) + 'm'; }
+  else if (d < 3) { color = '#16a34a'; bg = '#f0fdf4'; text = d.toFixed(1) + 'km'; }
+  else if (d < 5) { color = '#B8860B'; bg = '#FFF8E0'; text = d.toFixed(1) + 'km'; }
+  else { color = '#94a3b8'; bg = '#f1f5f9'; text = d.toFixed(0) + 'km'; }
+  return `<span class="vtag" style="background:${bg};color:${color};"><i class="ri-route-line" style="font-size:9px;"></i> ${text}</span>`;
+}
+
+function setLocationDisplay(area) {
+  userArea = area;
+  const el = document.getElementById('nav-loc-text');
+  if (el) el.textContent = area === 'All Hyderabad' ? 'All Hyderabad' : area + ', Hyderabad';
+}
+
+async function reverseGeocode(lat, lng) {
+  try {
+    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
+    const data = await res.json();
+    return data.locality || data.city || data.principalSubdivision || 'Hyderabad';
+  } catch(e) {
+    // Fallback: find nearest known area
+    let closest = HYDERABAD_AREAS[0];
+    let minDist = Infinity;
+    HYDERABAD_AREAS.forEach(a => {
+      const d = getDistance(lat, lng, a.lat, a.lng);
+      if (d < minDist) { minDist = d; closest = a; }
+    });
+    return closest.name;
+  }
+}
+
+async function requestLocation() {
+  const btns = document.getElementById('loc-prompt-btns');
+  const detecting = document.getElementById('loc-detecting');
+  if (btns) btns.style.display = 'none';
+  if (detecting) detecting.classList.add('show');
+
+  if (!navigator.geolocation) {
+    if (detecting) detecting.classList.remove('show');
+    if (btns) btns.style.display = 'flex';
+    toast('Location not supported by your browser');
+    skipLocationPrompt();
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      userLat = pos.coords.latitude;
+      userLng = pos.coords.longitude;
+      const area = await reverseGeocode(userLat, userLng);
+      setLocationDisplay(area);
+      localStorage.setItem('lokalii_lat', userLat);
+      localStorage.setItem('lokalii_lng', userLng);
+      localStorage.setItem('lokalii_area', area);
+      localStorage.setItem('lokalii_loc_set', '1');
+      document.getElementById('loc-prompt-overlay').classList.remove('open');
+      document.getElementById('area-picker-overlay').classList.remove('open');
+      // Reload vendors sorted by distance
+      renderFilters();
+      load();
+      toast('📍 Location set to ' + area, 'success');
+    },
+    (err) => {
+      console.log('Location denied:', err.message);
+      if (detecting) detecting.classList.remove('show');
+      if (btns) btns.style.display = 'flex';
+      document.getElementById('loc-prompt-overlay').classList.remove('open');
+      openAreaPicker();
+      toast('Location denied — choose your area');
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+function skipLocationPrompt() {
+  document.getElementById('loc-prompt-overlay').classList.remove('open');
+  openAreaPicker();
+}
+
+function openAreaPicker() {
+  renderAreaList('');
+  document.getElementById('area-picker-overlay').classList.add('open');
+}
+
+function renderAreaList(filter) {
+  const list = document.getElementById('area-list');
+  const lo = filter.toLowerCase();
+  const filtered = lo ? HYDERABAD_AREAS.filter(a => a.name.toLowerCase().includes(lo) || a.sub.toLowerCase().includes(lo)) : HYDERABAD_AREAS;
+  let html = '';
+  // "All Hyderabad" option at top (only when not filtering)
+  if (!lo) {
+    html += `<div class="area-item ${userArea==='All Hyderabad'?'active':''}" onclick="selectArea('All Hyderabad',17.385,78.4867)" style="border-bottom:1px solid var(--border);margin-bottom:4px;padding-bottom:14px;">
+      <i class="ri-earth-line"></i>
+      <div class="area-item-text">
+        <div>All Hyderabad</div>
+        <div>Show vendors from all areas</div>
+      </div>
+    </div>`;
+  }
+  html += filtered.map(a => {
+    const dist = userLat ? getDistance(userLat, userLng, a.lat, a.lng).toFixed(1) + 'km away' : '';
+    return `<div class="area-item ${userArea===a.name?'active':''}" onclick="selectArea('${a.name}',${a.lat},${a.lng})">
+      <i class="ri-map-pin-2-line"></i>
+      <div class="area-item-text">
+        <div>${a.name}</div>
+        <div>${dist || a.sub}</div>
+      </div>
+    </div>`;
+  }).join('');
+  if (!filtered.length) html = '<div style="text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">No areas found</div>';
+  list.innerHTML = html;
+}
+
+function filterAreas(q) { renderAreaList(q); }
+
+function selectArea(name, lat, lng) {
+  userLat = lat;
+  userLng = lng;
+  userArea = name;
+  setLocationDisplay(name);
+  localStorage.setItem('lokalii_lat', lat);
+  localStorage.setItem('lokalii_lng', lng);
+  localStorage.setItem('lokalii_area', name);
+  localStorage.setItem('lokalii_loc_set', '1');
+  document.getElementById('area-picker-overlay').classList.remove('open');
+  renderFilters();
+  load();
+  toast('📍 Location set to ' + name, 'success');
+}
+
+function initLocation() {
+  const saved = localStorage.getItem('lokalii_loc_set');
+  if (saved) {
+    userLat = parseFloat(localStorage.getItem('lokalii_lat')) || null;
+    userLng = parseFloat(localStorage.getItem('lokalii_lng')) || null;
+    userArea = localStorage.getItem('lokalii_area') || 'Hyderabad';
+    setLocationDisplay(userArea);
+  } else {
+    setLocationDisplay('Hyderabad');
+    setTimeout(() => {
+      document.getElementById('loc-prompt-overlay').classList.add('open');
+    }, 1500);
+  }
+}
+
+initLocation();
+
+
+renderCats();
+renderFilters();
+load().then(() => {
+  // Check for vendor hash in URL (shareable links)
+  const hash = window.location.hash;
+  if (hash.startsWith('#vendor=')) {
+    const vid = hash.replace('#vendor=', '');
+    if (vid) showModal(vid);
+  }
+});
+
+// Handle back button for vendor modals
+window.addEventListener('hashchange', () => {
+  const hash = window.location.hash;
+  if (!hash || !hash.startsWith('#vendor=')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+});
+
+</script>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Lokal<em>ii</em></div>
+        <div class="footer-desc">Your city at your fingertips. Find trusted home services — plumbers, electricians, painters and more — all verified, all near you.</div>
+        <div class="footer-social">
+          <a href="https://instagram.com/lokalii.in" target="_blank" rel="noopener" aria-label="Instagram"><i class="ri-instagram-line"></i></a>
+          <a href="https://x.com/lokaliiin" target="_blank" rel="noopener" aria-label="Twitter"><i class="ri-twitter-x-line"></i></a>
+          <a href="https://wa.me/919999999999?text=Hi%20Lokalii!" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="ri-whatsapp-line"></i></a>
+          <a href="mailto:hello@lokalii.in" aria-label="Email"><i class="ri-mail-line"></i></a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Services</div>
+        <ul class="footer-links">
+          <li><a href="javascript:switchCat('plumber')">Plumber</a></li>
+          <li><a href="javascript:switchCat('electrician')">Electrician</a></li>
+          <li><a href="javascript:switchCat('carpenter')">Carpenter</a></li>
+          <li><a href="javascript:switchCat('painter')">Painter</a></li>
+          <li><a href="javascript:switchCat('cleaning')">Cleaning</a></li>
+          <li><a href="javascript:switchCat('ac_service')">AC Service</a></li>
+          <li><a href="javascript:switchCat('interior_design')">Interior Design</a></li>
+          <li><a href="javascript:switchCat('cctv_security')">CCTV & Security</a></li>
+          <li><a href="javascript:switchCat('solar_inverter')">Solar & Inverter</a></li>
+          <li><a href="javascript:switchCat('home_automation')">Home Automation</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">For Business</div>
+        <ul class="footer-links">
+          <li><a href="/register">List your business</a></li>
+          <li><a href="/register">Claim a listing</a></li>
+          <li><a href="mailto:hello@lokalii.in?subject=Advertising%20Enquiry">Advertise with us</a></li>
+          <li><a href="mailto:hello@lokalii.in?subject=Vendor%20Dashboard%20Access">Vendor dashboard</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="/about.html">About Lokalii</a></li>
+          <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/privacy.html">Privacy Policy</a></li>
+          <li><a href="mailto:hello@lokalii.in">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Lokalii. Made with ❤️ in Hyderabad.</div>
+      <div class="footer-badges">
+        <span>🇮🇳 India</span>
+        <span>📱 PWA Ready</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- WHATSAPP QUOTE MODAL -->
+<div class="wa-modal-overlay" id="wa-overlay" onclick="closeWaModal(event)">
+  <div class="wa-modal" id="wa-modal">
+    <div class="wa-modal-hdr">
+      <i class="ri-whatsapp-line"></i>
+      <div class="wa-modal-hdr-text">
+        <div class="wa-modal-hdr-title">Send a WhatsApp message</div>
+        <div class="wa-modal-hdr-sub">Vendor gets your request instantly</div>
+      </div>
+      <button class="wa-modal-close" onclick="document.getElementById('wa-overlay').classList.remove('open')"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="wa-modal-body">
+      <div class="wa-vendor-row">
+        <div class="wa-vendor-icon" id="wa-vendor-icon"></div>
+        <div>
+          <div class="wa-vendor-name" id="wa-vendor-name"></div>
+          <div class="wa-vendor-type" id="wa-vendor-type"></div>
+        </div>
+      </div>
+      <div class="wa-field">
+        <label>Your name</label>
+        <input type="text" id="wa-your-name" placeholder="e.g. Chaitanya Kumar" value="">
+      </div>
+      <div class="wa-field">
+        <label>Service needed</label>
+        <select id="wa-service">
+          <option value="">Select a service</option>
+        </select>
+      </div>
+      <div class="wa-field">
+        <label>Your message</label>
+        <textarea id="wa-message" placeholder="Describe what you need, when you need it, your address..."></textarea>
+      </div>
+      <button class="wa-send-btn" onclick="sendWhatsApp()">
+        <i class="ri-whatsapp-line" style="font-size:18px;"></i> Open WhatsApp
+      </button>
+      <div class="wa-footer">
+        This opens WhatsApp with a pre-filled message.<br>The vendor receives your request directly.
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- LOCATION PROMPT -->
+<div class="loc-prompt-overlay" id="loc-prompt-overlay">
+  <div class="loc-prompt">
+    <div class="loc-prompt-icon">📍</div>
+    <h3>Find vendors near you</h3>
+    <p>Allow location access to discover the best local businesses, deals, and services right in your neighbourhood.</p>
+    <div class="loc-prompt-btns" id="loc-prompt-btns">
+      <button class="loc-btn-primary" onclick="requestLocation()"><i class="ri-map-pin-line"></i> Allow location access</button>
+      <button class="loc-btn-secondary" onclick="skipLocationPrompt()">Choose area manually</button>
+    </div>
+    <div class="loc-detecting" id="loc-detecting">
+      <div class="loc-spinner"></div>
+      <span>Finding your location...</span>
+    </div>
+  </div>
+</div>
+
+<!-- AREA PICKER -->
+<div class="area-picker-overlay" id="area-picker-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="area-picker">
+    <div class="area-picker-handle"></div>
+    <div class="area-picker-hdr">
+      <span class="area-picker-title">Choose your area</span>
+      <button class="area-picker-close" onclick="document.getElementById('area-picker-overlay').classList.remove('open')"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="area-detect-btn" onclick="requestLocation();document.getElementById('area-picker-overlay').classList.remove('open')">
+      <div class="area-detect-icon"><i class="ri-crosshair-2-line"></i></div>
+      <div class="area-detect-text">
+        <div>Use my current location</div>
+        <div>Detect automatically via GPS</div>
+      </div>
+    </div>
+    <div class="area-picker-search">
+      <i class="ri-search-line"></i>
+      <input type="text" placeholder="Search area..." oninput="filterAreas(this.value)">
+    </div>
+    <div class="area-list" id="area-list"></div>
+  </div>
+</div>
+
+<!-- DEAL VIEWER OVERLAY -->
+<div class="deal-viewer-overlay" id="deal-viewer-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <button class="deal-viewer-close" onclick="document.getElementById('deal-viewer-overlay').classList.remove('open')"><i class="ri-close-line"></i></button>
+  <div class="deal-viewer">
+    <div id="deal-viewer-img-wrap"></div>
+    <div class="deal-viewer-body">
+      <div class="deal-viewer-title" id="dv-title"></div>
+      <div class="deal-viewer-desc" id="dv-desc"></div>
+      <div class="deal-viewer-meta" id="dv-meta"></div>
+      <div class="deal-viewer-actions" id="dv-actions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PWA INSTALL BANNER -->
+<div class="pwa-banner" id="pwa-banner">
+  <div class="pwa-banner-icon">
+    <svg width="24" height="24" viewBox="0 0 100 100">
+      <path d="M50,76 C40,67 26,57 26,41 A24,24,0,0,1,74,41 C74,57 60,67 50,76Z" fill="white"/>
+      <circle cx="50" cy="40" r="13" fill="#F26B1D"/>
+      <rect x="45" y="33" width="4.5" height="15" rx="2" fill="white"/>
+      <rect x="45" y="43.5" width="12" height="4.5" rx="2" fill="white"/>
+    </svg>
+  </div>
+  <div class="pwa-banner-text">
+    <div class="pwa-banner-title">Add Lokalii to home screen</div>
+    <div class="pwa-banner-sub">One tap — works like a native app</div>
+  </div>
+  <button class="pwa-install-btn" id="pwa-install-btn">Install</button>
+  <button class="pwa-dismiss" onclick="dismissPWA()">×</button>
+</div>
+
+
+</body>
+</html>

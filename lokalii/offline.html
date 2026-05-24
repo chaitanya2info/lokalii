@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline — Lokalii</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icon192.png">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',system-ui,-apple-system,sans-serif;background:#F5F4F0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;}
+.box{max-width:400px;}
+.icon{font-size:64px;margin-bottom:16px;}
+h1{font-size:22px;font-weight:700;color:#1C2B5E;margin-bottom:8px;}
+p{font-size:14px;color:#64748B;line-height:1.6;margin-bottom:24px;}
+button{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:#F26B1D;color:#fff;text-decoration:none;border-radius:12px;font-weight:600;font-size:14px;border:none;cursor:pointer;font-family:inherit;transition:background .2s;}
+button:hover{background:#c85510;}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="icon">📡</div>
+  <h1>You're offline</h1>
+  <p>It looks like you've lost your internet connection. Please check your network and try again to browse local businesses on Lokalii.</p>
+  <button onclick="window.location.reload()">↻ Try again</button>
+</div>
+</body>
+</html>

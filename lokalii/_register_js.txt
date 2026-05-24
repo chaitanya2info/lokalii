@@ -1,0 +1,355 @@
+const { createClient } = supabase;
+const sb = createClient(
+  'https://mhlogrqigxqkskilrhvh.supabase.co',
+  'sb_publishable_KLKylQO00fjBhIAf_gX2Qw_or9xyV1_'
+);
+
+const SERVICE_SUGGESTIONS = {
+  services: ['Pipe repair','Tap fitting','Drain unblock','Wiring','Switch fitting','Fan installation','Furniture making','Door repair','AC service','Gas refill','Painting','Pest control'],
+  food: ['Dine-in','Takeaway','Home delivery','Catering','Biryani','South Indian','North Indian','Chinese','Breakfast'],
+  shopping: ['Clothing','Footwear','Electronics','Books','Gifts','Kids wear','Accessories'],
+  grocery: ['Fresh vegetables','Fruits','Dairy','Organic products','Home delivery','Bulk orders'],
+  health: ['General physician','Dentist','Eye care','Pharmacy','Lab tests','Physiotherapy','Ayurveda','Homeopathy'],
+  beauty: ['Haircut','Hair colour','Facial','Bridal makeup','Mehendi','Manicure','Pedicure','Waxing'],
+  education: ['Tuition classes','Coaching centre','Music lessons','Dance classes','Computer training','Language classes'],
+  auto: ['Car repair','Bike service','Denting painting','Car wash','Towing','Cab service','Tyre shop'],
+  electronics: ['Mobile repair','Laptop repair','TV repair','Printer service','CCTV installation','Inverter repair'],
+  realestate: ['Rental listings','Property sale','PG accommodation','Commercial space','Interior design','Packers movers'],
+  movies: ['Now showing','IMAX','4DX','Online booking','Group bookings'],
+  sports: ['Weight training','Cardio','Personal trainer','Yoga','Zumba','Swimming','Cricket turf'],
+  events: ['Venue booking','Catering','Photography','Decoration','DJ','Mehendi','Makeup'],
+  pets: ['Vet consultation','Pet grooming','Pet boarding','Dog training','Pet food','Pet adoption'],
+  travel: ['Tour packages','Flight booking','Hotel booking','Visa assistance','Car rental'],
+  cleaning: ['Home cleaning','Office cleaning','Sofa cleaning','Pest control','Termite treatment','Water tank cleaning'],
+  legal: ['Legal consultation','Tax filing','GST registration','Company registration','CA services'],
+  other: ['General enquiry'],
+};
+
+let tagList = [], phoneVerified = false;
+
+// ── TAGS ──
+function handleTag(e) {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    e.preventDefault();
+    addTag(e.target.value.trim());
+    e.target.value = '';
+  }
+}
+function addTag(text) {
+  if (tagList.includes(text)) return;
+  tagList.push(text);
+  renderTags();
+}
+function removeTag(t) {
+  tagList = tagList.filter(x=>x!==t);
+  renderTags();
+}
+function renderTags() {
+  const wrap = document.getElementById('tags-wrap');
+  const input = document.getElementById('tag-input');
+  wrap.querySelectorAll('.stag').forEach(el=>el.remove());
+  tagList.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'stag';
+    span.innerHTML = `${t} <span class="stag-x" onclick="removeTag('${t.replace(/'/g,"\\'")}')">×</span>`;
+    wrap.insertBefore(span, input);
+  });
+}
+
+function updateServiceSuggestions() {
+  const cat = document.getElementById('f-category').value;
+  const sugs = SERVICE_SUGGESTIONS[cat] || [];
+  document.getElementById('tag-sug').innerHTML = sugs.map(s =>
+    `<span class="tag-sug" onclick="addTag('${s}')">${s}</span>`
+  ).join('');
+  updateReviewSummary();
+}
+
+// ── PHONE VERIFY ──
+function simulateVerify() {
+  const phone = document.getElementById('f-phone').value.trim();
+  if (!phone || phone.length < 10) {
+    document.getElementById('err-phone').classList.add('show');
+    document.getElementById('f-phone').classList.add('error');
+    return;
+  }
+  const btn = document.getElementById('verify-btn');
+  btn.textContent = 'Verifying...';
+  btn.disabled = true;
+  setTimeout(() => {
+    phoneVerified = true;
+    btn.style.display = 'none';
+    document.getElementById('verified-badge').classList.add('show');
+  }, 1200);
+}
+function resetVerify() {
+  phoneVerified = false;
+  document.getElementById('verify-btn').style.display = '';
+  document.getElementById('verify-btn').textContent = 'Verify';
+  document.getElementById('verify-btn').disabled = false;
+  document.getElementById('verified-badge').classList.remove('show');
+}
+
+// ── REVIEW SUMMARY ──
+function updateReviewSummary() {
+  const name = document.getElementById('f-name').value.trim();
+  const cat = document.getElementById('f-category').options[document.getElementById('f-category').selectedIndex]?.text;
+  const phone = document.getElementById('f-phone').value.trim();
+  const area = document.getElementById('f-area').value.trim();
+  if (!name) { document.getElementById('review-summary').textContent = 'Fill in the form above to see your listing summary here.'; return; }
+  document.getElementById('review-summary').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;">
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;font-weight:600;">Business</span><div style="font-size:14px;font-weight:700;color:var(--indigo);margin-top:2px;">${name||'—'}</div></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;font-weight:600;">Category</span><div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-top:2px;">${cat||'—'}</div></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;font-weight:600;">Phone</span><div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-top:2px;">${phone||'—'}</div></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;font-weight:600;">Area</span><div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-top:2px;">${area||'—'}</div></div>
+      ${tagList.length?`<div style="grid-column:1/-1"><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;font-weight:600;">Services</span><div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;">${tagList.map(s=>`<span style="background:var(--indigo-light);color:var(--indigo);font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px;">${s}</span>`).join('')}</div></div>`:''}
+    </div>`;
+}
+
+['f-name','f-phone','f-area','f-subcategory'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updateReviewSummary);
+});
+document.getElementById('f-category').addEventListener('change', updateReviewSummary);
+
+// ── VALIDATION ──
+function clearErr(el) {
+  el.classList.remove('error');
+  const errId = 'err-' + el.id.replace('f-','');
+  const errEl = document.getElementById(errId);
+  if (errEl) errEl.classList.remove('show');
+}
+
+function validate() {
+  let valid = true;
+  const required = [
+    {id:'f-name', errId:'err-name'},
+    {id:'f-category', errId:'err-category'},
+    {id:'f-phone', errId:'err-phone'},
+    {id:'f-area', errId:'err-area'},
+  ];
+  required.forEach(({id, errId}) => {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) {
+      el.classList.add('error');
+      document.getElementById(errId).classList.add('show');
+      valid = false;
+    }
+  });
+  if (!document.getElementById('f-terms').checked) {
+    document.getElementById('err-terms').classList.add('show');
+    valid = false;
+  }
+  if (!valid) {
+    document.getElementById('val-bar').classList.add('show');
+    document.getElementById('val-msg').textContent = 'Please fill in all required fields (marked with *) and accept the terms.';
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    document.getElementById('val-bar').classList.remove('show');
+  }
+  return valid;
+}
+
+// ── SUBMIT ──
+async function submitForm() {
+  if (!validate()) return;
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ri-loader-4-line" style="animation:spin 1s linear infinite;display:inline-block;"></i> Submitting...';
+
+  const langs = document.getElementById('f-languages').value.split(',').map(l=>l.trim()).filter(Boolean);
+  const hours = {
+    mon_fri: `${document.getElementById('h-wkday-open').value}–${document.getElementById('h-wkday-close').value}`,
+    sat: `${document.getElementById('h-sat-open').value}–${document.getElementById('h-sat-close').value}`,
+    sun: document.getElementById('h-sun-open').value || 'Closed',
+  };
+
+  const payload = {
+    name: document.getElementById('f-name').value.trim(),
+    category: document.getElementById('f-category').value,
+    sub_category: document.getElementById('f-subcategory').value.trim()||null,
+    description: document.getElementById('f-desc').value.trim()||null,
+    phone_primary: document.getElementById('f-phone').value.trim(),
+    phone_whatsapp: document.getElementById('f-whatsapp').value.trim()||null,
+    address_line: document.getElementById('f-address').value.trim()||null,
+    area: document.getElementById('f-area').value.trim(),
+    city: 'Hyderabad',
+    pincode: document.getElementById('f-pincode').value.trim()||null,
+    lat: parseFloat(document.getElementById('f-lat').value)||null,
+    lng: parseFloat(document.getElementById('f-lng').value)||null,
+    services: tagList,
+    experience_years: parseInt(document.getElementById('f-exp').value)||0,
+    languages: langs,
+    working_hours: hours,
+    is_verified: false,
+    is_featured: false,
+    is_active: false,
+    status: 'pending',
+    added_by: 'self',
+  };
+
+  try {
+    const {error} = await sb.from('vendors').insert([payload]);
+    if (error) throw error;
+    submittedData = payload;
+    document.getElementById('main-form').style.display = 'none';
+    document.getElementById('success-page').style.display = 'block';
+    renderVendorCard(payload);
+    document.getElementById('own-phone-label').textContent = payload.phone_primary;
+    window.scrollTo({top:0,behavior:'smooth'});
+  } catch(e) {
+    console.error(e);
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ri-send-plane-fill"></i> Submit my listing';
+    document.getElementById('val-bar').classList.add('show');
+    document.getElementById('val-msg').textContent = 'Submission failed: ' + (e.message||'Please try again.');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+// ── STEP INDICATOR ── (updates as user scrolls)
+const cards = ['card1','card2','card3','card4'];
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const idx = cards.indexOf(entry.target.id) + 1;
+      if (idx > 0) updateStep(idx);
+    }
+  });
+}, {threshold:0.3});
+cards.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) observer.observe(el);
+});
+
+function updateStep(active) {
+  for (let i=1;i<=4;i++) {
+    const sc = document.getElementById('sc'+i);
+    const sl = document.getElementById('sl'+i);
+    const sep = document.getElementById('sep'+i);
+    if (i < active) {
+      sc.className='step-circle done'; sc.innerHTML='<i class="ri-check-line" style="font-size:12px;"></i>';
+      sl.className='step-label done';
+      if (sep) sep.className='step-sep done';
+    } else if (i === active) {
+      sc.className='step-circle active'; sc.textContent=i;
+      sl.className='step-label active';
+    } else {
+      sc.className='step-circle pending'; sc.textContent=i;
+      sl.className='step-label';
+    }
+  }
+}
+
+const spinStyle = document.createElement('style');
+spinStyle.textContent='@keyframes spin{to{transform:rotate(360deg)}}';
+document.head.appendChild(spinStyle);
+
+// ── VENDOR CARD + WHATSAPP SHARE ──
+let submittedData = null;
+
+const CARD_STYLES = {
+  services:{bg:'#EBF4FF',ic:'#1C6EA4',icon:'ri-tools-line'},
+  food:{bg:'#FFF0E0',ic:'#F26B1D',icon:'ri-bowl-line'},
+  shopping:{bg:'#E8FFE8',ic:'#2D8B3A',icon:'ri-shopping-bag-3-line'},
+  grocery:{bg:'#FFF8E0',ic:'#B8860B',icon:'ri-shopping-cart-2-line'},
+  health:{bg:'#FFF0F0',ic:'#DC2626',icon:'ri-heart-pulse-line'},
+  beauty:{bg:'#FFF0F8',ic:'#C026D3',icon:'ri-scissors-line'},
+  education:{bg:'#EFF6FF',ic:'#2563EB',icon:'ri-book-open-line'},
+  auto:{bg:'#F0F4FF',ic:'#4338CA',icon:'ri-car-line'},
+  electronics:{bg:'#ECFEFF',ic:'#0E7490',icon:'ri-smartphone-line'},
+  realestate:{bg:'#FEF3C7',ic:'#92400E',icon:'ri-building-2-line'},
+  movies:{bg:'#F5E8FF',ic:'#7B2D8B',icon:'ri-movie-2-line'},
+  sports:{bg:'#E0F5FF',ic:'#0B7A8B',icon:'ri-run-line'},
+  events:{bg:'#E8F5EB',ic:'#2D7B5A',icon:'ri-calendar-event-line'},
+  pets:{bg:'#FEF9C3',ic:'#A16207',icon:'ri-emotion-happy-line'},
+  travel:{bg:'#E0F2FE',ic:'#0369A1',icon:'ri-flight-takeoff-line'},
+  cleaning:{bg:'#F0FDFA',ic:'#0F766E',icon:'ri-brush-line'},
+  legal:{bg:'#F1F5F9',ic:'#334155',icon:'ri-scales-line'},
+  other:{bg:'#F5F4F0',ic:'#64748B',icon:'ri-more-line'},
+};
+
+function renderVendorCard(v) {
+  var s = CARD_STYLES[v.category] || {bg:'#EBF4FF',ic:'#1C2B5E',icon:'ri-store-line'};
+  var svcs = Array.isArray(v.services) ? v.services.slice(0,4) : [];
+  var slug = v.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
+  var svcsHtml = svcs.map(function(sv){ return '<span style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:6px;background:#EBF4FF;color:#1C2B5E;">'+sv+'</span>'; }).join('');
+  var expBadge = v.experience_years ? '<span style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;background:#EBF4FF;color:#1C2B5E;">'+v.experience_years+' yrs exp</span>' : '';
+  var svcsBlock = svcs.length ? '<div style="margin-top:14px;"><div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Services</div><div style="display:flex;gap:5px;flex-wrap:wrap;">'+svcsHtml+'</div></div>' : '';
+
+  var logoSvg = '<svg width="16" height="16" viewBox="0 0 100 100"><path d="M50,76 C40,67 26,57 26,41 A24,24,0,0,1,74,41 C74,57 60,67 50,76Z" fill="white"/><circle cx="50" cy="40" r="10" fill="#F26B1D"/></svg>';
+
+  var cardHtml = '';
+  cardHtml += '<div style="background:#1C2B5E;padding:18px 20px 14px;position:relative;overflow:hidden;">';
+  cardHtml += '<div style="position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.04) 1px,transparent 1px);background-size:18px 18px;"></div>';
+  cardHtml += '<div style="position:relative;display:flex;align-items:center;justify-content:space-between;">';
+  cardHtml += '<div style="display:flex;align-items:center;gap:8px;">';
+  cardHtml += '<div style="width:28px;height:28px;border-radius:7px;background:#F26B1D;display:flex;align-items:center;justify-content:center;">'+logoSvg+'</div>';
+  cardHtml += '<span style="font-size:16px;font-weight:800;color:#fff;letter-spacing:-.3px;">Lokal<span style="color:#F26B1D;">ii</span></span>';
+  cardHtml += '</div>';
+  cardHtml += '<span style="font-size:10px;color:rgba(255,255,255,.4);font-weight:600;">lokalii.in</span>';
+  cardHtml += '</div></div>';
+
+  cardHtml += '<div style="background:#F5F4F0;padding:16px 20px 6px;">';
+  cardHtml += '<div style="display:flex;gap:14px;align-items:flex-start;">';
+  cardHtml += '<div style="width:54px;height:54px;border-radius:14px;background:'+s.bg+';display:flex;align-items:center;justify-content:center;flex-shrink:0;">';
+  cardHtml += '<i class="'+s.icon+'" style="color:'+s.ic+';font-size:26px;"></i></div>';
+  cardHtml += '<div style="flex:1;min-width:0;">';
+  cardHtml += '<div style="font-size:18px;font-weight:800;color:#1C2B5E;letter-spacing:-.3px;line-height:1.2;">'+v.name+'</div>';
+  cardHtml += '<div style="font-size:12px;color:#64748B;margin-top:3px;">'+(v.sub_category||v.category)+' &middot; '+v.area+'</div>';
+  cardHtml += '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">';
+  cardHtml += '<span style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;background:#f0fdf4;color:#16a34a;">Open Now</span>';
+  cardHtml += expBadge + '</div></div></div>';
+
+  cardHtml += svcsBlock;
+
+  cardHtml += '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px dashed #E8E4DE;">';
+  cardHtml += '<div>';
+  cardHtml += '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;"><span>&#128222;</span> <span style="font-size:14px;font-weight:700;color:#1C2B5E;">'+v.phone_primary+'</span></div>';
+  cardHtml += '<div style="display:flex;align-items:center;gap:6px;"><span>&#128205;</span> <span style="font-size:12px;color:#64748B;font-weight:500;">'+v.area+', Hyderabad</span></div>';
+  cardHtml += '</div>';
+  cardHtml += '<div style="background:#1C2B5E;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:100px;">';
+  cardHtml += '<div style="width:28px;height:28px;border-radius:7px;background:#F26B1D;display:flex;align-items:center;justify-content:center;">'+logoSvg+'</div>';
+  cardHtml += '<div style="font-size:10px;font-weight:800;color:#fff;">lokalii.in</div>';
+  cardHtml += '<div style="font-size:8px;color:rgba(255,255,255,.5);font-weight:600;">Search: '+slug.slice(0,14)+'</div>';
+  cardHtml += '</div></div></div>';
+
+  cardHtml += '<div style="background:#F26B1D;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;">';
+  cardHtml += '<span style="font-size:12px;font-weight:700;color:#fff;">Find them on lokalii.in</span>';
+  cardHtml += '<span style="font-size:11px;color:rgba(255,255,255,.7);">Your City. At Your Fingertips.</span>';
+  cardHtml += '</div>';
+
+  document.getElementById('vendor-card-preview').innerHTML = cardHtml;
+}
+
+function shareCardWhatsApp(target) {
+  if (!submittedData) return;
+  var v = submittedData;
+  var phone = '';
+  if (target === 'own') {
+    phone = (v.phone_whatsapp || v.phone_primary || '').replace(/[^0-9]/g,'');
+  } else {
+    phone = (document.getElementById('alt-phone').value || '').replace(/[^0-9]/g,'');
+    if (!phone || phone.length < 10) {
+      document.getElementById('alt-phone').style.borderColor = '#dc2626';
+      document.getElementById('alt-phone').focus();
+      return;
+    }
+  }
+  if (!phone) return;
+  var fullPhone = phone.indexOf('91') === 0 ? phone : '91' + phone;
+  var svcs = Array.isArray(v.services) ? v.services.slice(0,4).join(', ') : '';
+  var lines = [];
+  lines.push('*' + v.name + '* is now on Lokalii!');
+  lines.push('');
+  lines.push((v.sub_category || v.category) + ' in ' + v.area + ', Hyderabad');
+  if (svcs) lines.push('Services: ' + svcs);
+  lines.push('Phone: ' + v.phone_primary);
+  lines.push('');
+  lines.push('Find us on *Lokalii* - lokalii.in');
+  lines.push('');
+  lines.push('_Screenshot the card and attach it to this message!_');
+  var msg = lines.join('\n');
+  var waUrl = 'https://wa.me/' + fullPhone + '?text=' + encodeURIComponent(msg);
+  window.open(waUrl, '_blank');
+}

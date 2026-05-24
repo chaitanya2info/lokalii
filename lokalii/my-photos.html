@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Photos — Lokalii</title>
+<link rel="icon" type="image/png" href="/icon192.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --saffron:#F26B1D;--saffron-dark:#c85510;--saffron-light:#FFF0E0;
+  --indigo:#1C2B5E;--indigo-light:#EBF4FF;
+  --surface:#F5F4F0;--white:#fff;--border:#E8E4DE;
+  --text-primary:#1a1a1a;--text-secondary:#64748B;--text-muted:#94a3b8;
+  --green:#16a34a;--green-light:#f0fdf4;--green-border:#bbf7d0;
+  --red:#dc2626;--red-light:#fef2f2;--red-border:#fecaca;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',system-ui,sans-serif;background:var(--surface);color:var(--text-primary);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* ── SCREENS ── */
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;background:var(--indigo);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;}
+.login-card{background:#fff;border-radius:24px;padding:44px 36px;max-width:400px;width:100%;text-align:center;box-shadow:0 32px 80px rgba(0,0,0,.3);}
+.lc-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:24px;}
+.lc-logo-name{font-size:24px;font-weight:800;color:var(--indigo);}
+.lc-logo-name em{color:var(--saffron);font-style:normal;}
+.lc-title{font-size:20px;font-weight:800;color:var(--indigo);margin-bottom:8px;}
+.lc-sub{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:28px;}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 20px;border:2px solid var(--border);border-radius:14px;background:#fff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;color:var(--text-primary);cursor:pointer;transition:all .2s;}
+.google-btn:hover{border-color:var(--indigo);background:var(--indigo-light);}
+
+/* ── NO LISTING ── */
+#no-listing-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.no-listing-card{background:#fff;border-radius:20px;padding:40px;max-width:440px;width:100%;text-align:center;border:1px solid var(--border);}
+.nl-icon{font-size:52px;margin-bottom:16px;display:block;}
+.nl-title{font-size:20px;font-weight:800;color:var(--indigo);margin-bottom:8px;}
+.nl-sub{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:24px;}
+.nl-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;background:var(--saffron);color:#fff;border-radius:12px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;text-decoration:none;transition:background .15s;}
+.nl-btn:hover{background:var(--saffron-dark);}
+
+/* ── NAVBAR ── */
+.navbar{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;padding:0 20px;}
+.nav-inner{max-width:640px;margin:0 auto;height:58px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;}
+.logo-name{font-size:20px;font-weight:800;color:var(--indigo);}
+.logo-name em{color:var(--saffron);font-style:normal;}
+.nav-user{display:flex;align-items:center;gap:8px;}
+.nav-avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;background:var(--saffron);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.nav-name{font-size:13px;font-weight:600;color:var(--text-secondary);}
+.nav-logout{font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer;padding:4px 8px;border-radius:6px;transition:all .15s;}
+.nav-logout:hover{color:var(--red);background:var(--red-light);}
+
+/* ── MAIN ── */
+.main{max-width:640px;margin:0 auto;padding:24px 20px 60px;}
+
+/* ── VENDOR CARD ── */
+.vendor-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:20px;display:flex;align-items:center;gap:14px;}
+.vendor-thumb{width:60px;height:60px;border-radius:12px;object-fit:cover;background:var(--indigo-light);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;}
+.vendor-info{flex:1;min-width:0;}
+.vendor-name{font-size:16px;font-weight:800;color:var(--indigo);margin-bottom:4px;}
+.vendor-meta{font-size:12px;color:var(--text-secondary);}
+.vendor-status{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:6px;}
+.status-pending{background:var(--saffron-light);color:var(--saffron);}
+.status-active{background:var(--green-light);color:var(--green);}
+
+/* ── SECTION TITLE ── */
+.section-title{font-size:16px;font-weight:800;color:var(--indigo);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.section-title span{font-size:13px;font-weight:600;color:var(--text-muted);}
+
+/* ── PHOTO GRID ── */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.photo-item{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--surface);border:1.5px solid var(--border);}
+.photo-item img{width:100%;height:100%;object-fit:cover;display:block;}
+.photo-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0;transition:opacity .2s;}
+.photo-item:hover .photo-overlay{opacity:1;}
+.photo-del-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s;}
+.photo-del-btn:hover{background:var(--red);}
+.photo-primary-badge{position:absolute;top:6px;left:6px;background:var(--saffron);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:4px;}
+.photo-set-main-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;background:rgba(255,255,255,.9);color:var(--indigo);border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;cursor:pointer;}
+
+/* ── UPLOAD ZONE ── */
+.upload-zone{border:2px dashed var(--border);border-radius:16px;padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;position:relative;margin-bottom:8px;}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--saffron);background:var(--saffron-light);}
+.upload-zone.disabled{opacity:.45;pointer-events:none;}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-zone i{font-size:36px;color:var(--text-muted);display:block;margin-bottom:10px;}
+.uz-title{font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:4px;}
+.uz-sub{font-size:12px;color:var(--text-secondary);}
+
+/* ── SLOT INDICATOR ── */
+.slot-bar{display:flex;gap:8px;margin-bottom:20px;}
+.slot{flex:1;height:6px;border-radius:3px;background:var(--border);transition:background .3s;}
+.slot.used{background:var(--saffron);}
+.slot.uploading{background:var(--indigo-light);animation:pulse 1s infinite;}
+
+/* ── UPLOADING OVERLAY ── */
+.photo-uploading{position:absolute;inset:0;background:rgba(255,255,255,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:12px;}
+.spinner{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--saffron);border-radius:50%;animation:spin .7s linear infinite;}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;}
+.toast{background:#1a1a1a;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap;animation:slideUp .3s ease;}
+.toast.success{background:var(--green);}
+.toast.error{background:var(--red);}
+
+/* ── LOADING ── */
+.loading-state{text-align:center;padding:60px 20px;color:var(--text-secondary);}
+.loading-state .spinner{margin:0 auto 16px;width:32px;height:32px;border-width:3px;}
+
+/* ── HINT ── */
+.hint-card{background:var(--indigo-light);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--indigo);line-height:1.6;margin-bottom:20px;display:flex;gap:10px;align-items:flex-start;}
+.hint-card i{font-size:18px;flex-shrink:0;margin-top:1px;}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+@media(max-width:480px){.photo-grid{grid-template-columns:repeat(2,1fr);}.main{padding:16px 16px 60px;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="lc-logo">
+      <svg width="32" height="32" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#F26B1D"/><path d="M50,76 C40,67 26,57 26,41 A24,24,0,0,1,74,41 C74,57 60,67 50,76Z" fill="white"/><circle cx="50" cy="40" r="13" fill="#F26B1D"/><rect x="45" y="33" width="4.5" height="15" rx="2" fill="white"/><rect x="45" y="43.5" width="12" height="4.5" rx="2" fill="white"/></svg>
+      <span class="lc-logo-name">Lokal<em>ii</em></span>
+    </div>
+    <div class="lc-title">Manage your photos</div>
+    <div class="lc-sub">Sign in with the same Google account you used when listing your business.</div>
+    <button class="google-btn" onclick="signInGoogle()">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.5 2.6 13.5l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.4 5.8C43.5 37.2 46.5 31.3 46.5 24.5z"/><path fill="#FBBC05" d="M10.4 28.4c-.6-1.7-.9-3.5-.9-5.4s.3-3.7.9-5.4L2.6 11.5C.9 15 0 18.9 0 23s.9 8 2.6 11.5l7.8-6.1z"/><path fill="#34A853" d="M24 46c6.2 0 11.4-2 15.2-5.5l-7.4-5.8c-2 1.4-4.6 2.2-7.8 2.2-6.3 0-11.7-3.7-13.6-9.1l-7.8 6.1C6.6 41.5 14.6 46 24 46z"/></svg>
+      Sign in with Google
+    </button>
+  </div>
+</div>
+
+<!-- MAIN APP (hidden until signed in) -->
+<div id="app" style="display:none;">
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="logo">
+        <svg width="26" height="26" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#F26B1D"/><path d="M50,76 C40,67 26,57 26,41 A24,24,0,0,1,74,41 C74,57 60,67 50,76Z" fill="white"/><circle cx="50" cy="40" r="13" fill="#F26B1D"/><rect x="45" y="33" width="4.5" height="15" rx="2" fill="white"/><rect x="45" y="43.5" width="12" height="4.5" rx="2" fill="white"/></svg>
+        <span class="logo-name">Lokal<em>ii</em></span>
+      </a>
+      <div class="nav-user">
+        <div class="nav-avatar" id="nav-avatar">?</div>
+        <span class="nav-name" id="nav-name"></span>
+        <span class="nav-logout" onclick="signOut()">Sign out</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+
+    <!-- LOADING -->
+    <div id="loading-state" class="loading-state">
+      <div class="spinner"></div>
+      <div>Finding your listing…</div>
+    </div>
+
+    <!-- NO LISTING -->
+    <div id="no-listing" style="display:none;">
+      <div class="no-listing-card">
+        <span class="nl-icon">🏪</span>
+        <div class="nl-title">No listing found</div>
+        <div class="nl-sub">We couldn't find a business listing linked to your Google account. Register your business first to manage photos.</div>
+        <a href="/register.html" class="nl-btn"><i class="ri-store-2-line"></i> List my business</a>
+      </div>
+    </div>
+
+    <!-- PHOTO MANAGER -->
+    <div id="photo-manager" style="display:none;">
+
+      <!-- Vendor info card -->
+      <div class="vendor-card" id="vendor-card"></div>
+
+      <div class="hint-card">
+        <i class="ri-information-line"></i>
+        <div>You can add up to <strong>3 photos</strong>. The first photo is your main display image shown to customers. Tap a photo to delete it or set it as main.</div>
+      </div>
+
+      <!-- Current photos -->
+      <div class="section-title">
+        Your Photos
+        <span id="photo-count-label">0 / 3</span>
+      </div>
+
+      <!-- Slot indicators -->
+      <div class="slot-bar">
+        <div class="slot" id="slot-0"></div>
+        <div class="slot" id="slot-1"></div>
+        <div class="slot" id="slot-2"></div>
+      </div>
+
+      <!-- Photo grid -->
+      <div class="photo-grid" id="photo-grid">
+        <div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);font-size:13px;">
+          No photos yet — add your first one below!
+        </div>
+      </div>
+
+      <!-- Upload zone -->
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="img-input" accept="image/*" multiple onchange="handleFileSelect(event)">
+        <i class="ri-image-add-line"></i>
+        <div class="uz-title">Tap to upload photos</div>
+        <div class="uz-sub">JPG, PNG or WEBP — max 5MB each</div>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:6px;" id="upload-hint">
+        Add up to 3 photos of your business
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+const SUPABASE_URL = 'https://mhlogrqigxqkskilrhvh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_KLKylQO00fjBhIAf_gX2Qw_or9xyV1_';
+const BUCKET = 'vendor-images';
+
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentVendor = null;
+let photoList = []; // [{url, storagePath?, isPrimary}]
+
+// ── AUTH ──
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) await onSignedIn(session.user);
+}
+
+async function signInGoogle() {
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.href }
+  });
+  if (error) toast('Sign-in failed: ' + error.message, 'error');
+}
+
+async function signOut() {
+  await sb.auth.signOut();
+  window.location.reload();
+}
+
+sb.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'SIGNED_IN' && session?.user) await onSignedIn(session.user);
+});
+
+async function onSignedIn(user) {
+  currentUser = user;
+  // Update nav
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  const av = document.getElementById('nav-avatar');
+  if (user.user_metadata?.avatar_url) {
+    av.innerHTML = `<img src="${user.user_metadata.avatar_url}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;">`;
+  } else {
+    av.textContent = user.email[0].toUpperCase();
+  }
+  document.getElementById('nav-name').textContent = user.user_metadata?.full_name?.split(' ')[0] || '';
+  await loadVendorListing(user);
+}
+
+async function loadVendorListing(user) {
+  document.getElementById('loading-state').style.display = 'block';
+  document.getElementById('no-listing').style.display = 'none';
+  document.getElementById('photo-manager').style.display = 'none';
+
+  // Find listing by user_id first, then fallback to user_email
+  let { data, error } = await sb.from('vendors')
+    .select('*')
+    .eq('user_id', user.id)
+    .single();
+
+  if (!data) {
+    // fallback: try by email
+    ({ data, error } = await sb.from('vendors')
+      .select('*')
+      .eq('user_email', user.email)
+      .single());
+  }
+
+  document.getElementById('loading-state').style.display = 'none';
+
+  if (!data) {
+    document.getElementById('no-listing').style.display = 'block';
+    return;
+  }
+
+  currentVendor = data;
+  photoList = buildPhotoList(data);
+  document.getElementById('photo-manager').style.display = 'block';
+  renderVendorCard(data);
+  renderPhotoGrid();
+}
+
+function buildPhotoList(vendor) {
+  if (vendor.images && Array.isArray(vendor.images) && vendor.images.length) {
+    return vendor.images.map((url, i) => ({ url, isPrimary: i === 0 }));
+  } else if (vendor.image_url) {
+    return [{ url: vendor.image_url, isPrimary: true }];
+  }
+  return [];
+}
+
+const CAT_ICONS = {
+  services:'🔧', food:'🍽️', shopping:'🛍️', grocery:'🛒',
+  movies:'🎬', sports:'💪', events:'🎉', health:'❤️', beauty:'💄', education:'📚', kids:'🧸'
+};
+
+function renderVendorCard(v) {
+  const statusClass = v.status === 'active' || v.is_active ? 'status-active' : 'status-pending';
+  const statusLabel = v.is_active ? '✓ Active' : '⏳ Pending review';
+  document.getElementById('vendor-card').innerHTML = `
+    <div class="vendor-thumb">${CAT_ICONS[v.category] || '🏪'}</div>
+    <div class="vendor-info">
+      <div class="vendor-name">${esc(v.name)}</div>
+      <div class="vendor-meta">${esc(v.sub_category||v.category||'')} · ${esc(v.area||'')}</div>
+      <span class="vendor-status ${statusClass}">${statusLabel}</span>
+    </div>`;
+}
+
+function renderPhotoGrid() {
+  const count = photoList.length;
+  document.getElementById('photo-count-label').textContent = `${count} / 3`;
+
+  // Slots
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('slot-' + i).className = 'slot' + (i < count ? ' used' : '');
+  }
+
+  // Upload zone
+  const zone = document.getElementById('upload-zone');
+  const hint = document.getElementById('upload-hint');
+  if (count >= 3) {
+    zone.classList.add('disabled');
+    hint.textContent = 'Maximum 3 photos reached. Delete a photo to add a new one.';
+    hint.style.color = 'var(--saffron)';
+  } else {
+    zone.classList.remove('disabled');
+    const rem = 3 - count;
+    hint.textContent = `${rem} slot${rem !== 1 ? 's' : ''} remaining`;
+    hint.style.color = 'var(--text-muted)';
+  }
+
+  // Grid
+  const grid = document.getElementById('photo-grid');
+  if (!count) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px 20px;color:var(--text-muted);font-size:13px;background:#fff;border-radius:14px;border:1.5px dashed var(--border);">
+      <i class="ri-image-line" style="font-size:36px;display:block;margin-bottom:8px;"></i>
+      No photos yet — add your first one below!
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = photoList.map((p, i) => `
+    <div class="photo-item">
+      <img src="${esc(p.url)}" alt="Photo ${i+1}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%23f5f4f0%22 width=%22100%22 height=%22100%22/></svg>'">
+      ${p.isPrimary ? '<span class="photo-primary-badge">MAIN</span>' : ''}
+      <div class="photo-overlay">
+        ${!p.isPrimary ? `<button class="photo-set-main-btn" onclick="setMain(${i})"><i class="ri-star-line"></i> Set as main</button>` : ''}
+        <button class="photo-del-btn" onclick="deletePhoto(${i})"><i class="ri-delete-bin-line"></i> Delete</button>
+      </div>
+    </div>`
+  ).join('');
+}
+
+// ── UPLOAD ──
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('dragover');
+  uploadFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
+});
+
+async function handleFileSelect(e) {
+  await uploadFiles(Array.from(e.target.files));
+  e.target.value = '';
+}
+
+async function uploadFiles(files) {
+  const remaining = 3 - photoList.length;
+  if (remaining <= 0) { toast('Max 3 photos reached', 'error'); return; }
+  for (const file of files.slice(0, remaining)) {
+    if (file.size > 5 * 1024 * 1024) { toast(file.name + ' too large (max 5MB)', 'error'); continue; }
+    const tempId = 'tmp-' + Date.now();
+    photoList.push({ url: null, isPrimary: photoList.length === 0, tempId, uploading: true });
+
+    // Show uploading slot
+    document.getElementById('slot-' + (photoList.length - 1)).className = 'slot uploading';
+    renderPhotoGrid();
+
+    const ext = file.name.split('.').pop();
+    const path = `vendors/${currentUser.id}/${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, file, { cacheControl: '3600', upsert: false });
+    if (error) {
+      photoList = photoList.filter(p => p.tempId !== tempId);
+      toast('Upload failed: ' + error.message, 'error');
+      renderPhotoGrid(); continue;
+    }
+    const { data: { publicUrl } } = sb.storage.from(BUCKET).getPublicUrl(path);
+    const idx = photoList.findIndex(p => p.tempId === tempId);
+    if (idx !== -1) photoList[idx] = { url: publicUrl, storagePath: path, isPrimary: photoList[idx].isPrimary };
+    await savePhotosToVendor();
+    renderPhotoGrid();
+    toast('Photo added ✅', 'success');
+  }
+}
+
+async function deletePhoto(idx) {
+  const photo = photoList[idx];
+  if (!confirm('Delete this photo?')) return;
+
+  // Delete from storage if we know the path
+  if (photo.storagePath) {
+    const { error } = await sb.storage.from(BUCKET).remove([photo.storagePath]);
+    if (error) { toast('Delete failed: ' + error.message, 'error'); return; }
+  }
+
+  photoList.splice(idx, 1);
+  // Ensure first is primary
+  if (photoList.length && !photoList.some(p => p.isPrimary)) photoList[0].isPrimary = true;
+  await savePhotosToVendor();
+  renderPhotoGrid();
+  toast('Photo deleted', '');
+}
+
+async function setMain(idx) {
+  photoList = photoList.map((p, i) => ({ ...p, isPrimary: i === idx }));
+  await savePhotosToVendor();
+  renderPhotoGrid();
+  toast('Main photo updated ✅', 'success');
+}
+
+async function savePhotosToVendor() {
+  const urls = photoList.filter(p => p.url && !p.uploading).map(p => p.url);
+  const primary = photoList.find(p => p.isPrimary && p.url);
+  const { error } = await sb.from('vendors').update({
+    image_url: primary?.url || urls[0] || null,
+    images: urls,
+  }).eq('id', currentVendor.id);
+  if (error) toast('Save error: ' + error.message, 'error');
+}
+
+// ── HELPERS ──
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = `toast${type ? ' '+type : ''}`;
+  el.innerHTML = `<i class="ri-${type==='success'?'checkbox-circle':'information'}-line"></i> ${msg}`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+init();
+</script>
+</body>
+</html>

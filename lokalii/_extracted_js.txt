@@ -1,0 +1,1251 @@
+let sb;
+try {
+  const { createClient } = supabase;
+  sb = createClient(
+    'https://mhlogrqigxqkskilrhvh.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1obG9ncnFpZ3hxa3NraWxyaHZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0MjgwOTEsImV4cCI6MjA5MjAwNDA5MX0.kkMOCejjej7bbScQlt_sCq8Vpz6wOmHWh_GFCkCnZSM'
+  );
+} catch(e) {
+  console.error('Supabase init error:', e);
+}
+
+const CATS = [
+  {id:'all',         icon:'ri-apps-2-line',          label:'All',         bg:'#EBF4FF',ic:'#1C2B5E', emoji:'🏠'},
+  {id:'services',    icon:'ri-tools-line',            label:'Services',    bg:'#EBF4FF',ic:'#1C6EA4', emoji:'🔧'},
+  {id:'food',        icon:'ri-bowl-line',             label:'Food',        bg:'#FFF0E0',ic:'#F26B1D', emoji:'🍽️'},
+  {id:'shopping',    icon:'ri-shopping-bag-3-line',   label:'Shopping',    bg:'#E8FFE8',ic:'#2D8B3A', emoji:'🛍️'},
+  {id:'kids',        icon:'ri-group-line',            label:'Kids',        bg:'#FFF0F5',ic:'#C4388A', emoji:'👶'},
+  {id:'grocery',     icon:'ri-shopping-cart-2-line',  label:'Grocery',     bg:'#FFF8E0',ic:'#B8860B', emoji:'🛒'},
+  {id:'health',      icon:'ri-heart-pulse-line',      label:'Health',      bg:'#FFF0F0',ic:'#DC2626', emoji:'🏥'},
+  {id:'beauty',      icon:'ri-scissors-line',         label:'Beauty',      bg:'#FFF0F8',ic:'#C026D3', emoji:'💇'},
+  {id:'education',   icon:'ri-book-open-line',        label:'Education',   bg:'#EFF6FF',ic:'#2563EB', emoji:'📚'},
+  {id:'auto',        icon:'ri-car-line',              label:'Auto',        bg:'#F0F4FF',ic:'#4338CA', emoji:'🚗'},
+  {id:'electronics', icon:'ri-smartphone-line',       label:'Electronics', bg:'#ECFEFF',ic:'#0E7490', emoji:'📱'},
+  {id:'realestate',  icon:'ri-building-2-line',       label:'Real Estate', bg:'#FEF3C7',ic:'#92400E', emoji:'🏠'},
+  {id:'movies',      icon:'ri-movie-2-line',          label:'Movies',      bg:'#F5E8FF',ic:'#7B2D8B', emoji:'🎬'},
+  {id:'sports',      icon:'ri-run-line',              label:'Sports',      bg:'#E0F5FF',ic:'#0B7A8B', emoji:'🏃'},
+  {id:'events',      icon:'ri-calendar-event-line',   label:'Events',      bg:'#E8F5EB',ic:'#2D7B5A', emoji:'🎉'},
+  {id:'pets',        icon:'ri-emotion-happy-line',    label:'Pets',        bg:'#FEF9C3',ic:'#A16207', emoji:'🐾'},
+  {id:'travel',      icon:'ri-flight-takeoff-line',   label:'Travel',      bg:'#E0F2FE',ic:'#0369A1', emoji:'✈️'},
+  {id:'cleaning',    icon:'ri-brush-line',            label:'Cleaning',    bg:'#F0FDFA',ic:'#0F766E', emoji:'🧹'},
+  {id:'legal',       icon:'ri-scales-line',           label:'Legal',       bg:'#F1F5F9',ic:'#334155', emoji:'⚖️'},
+  {id:'other',       icon:'ri-more-line',             label:'Other',       bg:'#F5F4F0',ic:'#64748B', emoji:'📌'},
+];
+
+const STYLES = {
+  services:    {bg:'#EBF4FF',ic:'#1C6EA4',icon:'ri-tools-line'},
+  food:        {bg:'#FFF0E0',ic:'#F26B1D',icon:'ri-bowl-line'},
+  shopping:    {bg:'#E8FFE8',ic:'#2D8B3A',icon:'ri-shopping-bag-3-line'},
+  kids:        {bg:'#FFF0F5',ic:'#C4388A',icon:'ri-group-line'},
+  grocery:     {bg:'#FFF8E0',ic:'#B8860B',icon:'ri-shopping-cart-2-line'},
+  health:      {bg:'#FFF0F0',ic:'#DC2626',icon:'ri-heart-pulse-line'},
+  beauty:      {bg:'#FFF0F8',ic:'#C026D3',icon:'ri-scissors-line'},
+  education:   {bg:'#EFF6FF',ic:'#2563EB',icon:'ri-book-open-line'},
+  auto:        {bg:'#F0F4FF',ic:'#4338CA',icon:'ri-car-line'},
+  electronics: {bg:'#ECFEFF',ic:'#0E7490',icon:'ri-smartphone-line'},
+  realestate:  {bg:'#FEF3C7',ic:'#92400E',icon:'ri-building-2-line'},
+  movies:      {bg:'#F5E8FF',ic:'#7B2D8B',icon:'ri-movie-2-line'},
+  sports:      {bg:'#E0F5FF',ic:'#0B7A8B',icon:'ri-run-line'},
+  events:      {bg:'#E8F5EB',ic:'#2D7B5A',icon:'ri-calendar-event-line'},
+  pets:        {bg:'#FEF9C3',ic:'#A16207',icon:'ri-emotion-happy-line'},
+  travel:      {bg:'#E0F2FE',ic:'#0369A1',icon:'ri-flight-takeoff-line'},
+  cleaning:    {bg:'#F0FDFA',ic:'#0F766E',icon:'ri-brush-line'},
+  legal:       {bg:'#F1F5F9',ic:'#334155',icon:'ri-scales-line'},
+  other:       {bg:'#F5F4F0',ic:'#64748B',icon:'ri-more-line'},
+};
+const sty = c => STYLES[c] || {bg:'#EBF4FF',ic:'#1C2B5E',icon:'ri-store-line'};
+
+function makeSlug(name, area) {
+  return (name + ' ' + (area || '')).toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-').replace(/-+$/, '');
+}
+
+function shareVendor() {
+  if (!currentVendor) return;
+  const slug = currentVendor.slug || makeSlug(currentVendor.name, currentVendor.area);
+  const url = 'https://lokalii.in/vendor.html?slug=' + slug;
+  if (navigator.share) {
+    navigator.share({ title: currentVendor.name + ' on Lokalii', url: url }).catch(() => {});
+    return;
+  }
+  navigator.clipboard.writeText(url).then(() => toast('Link copied!', 'success')).catch(() => toast('Could not copy'));
+}
+
+let activeCat = 'all', activeSub = 'All', vendors = [];
+const VENDORS_PER_PAGE = 10;
+let vendorsShown = VENDORS_PER_PAGE;
+let currentVendor = null;
+let activeFilters = { nearby: false, topRated: false, verified: false, openNow: false, trialClass: false, hasTransport: false };
+
+function shimmerFeatured() {
+  document.getElementById('featured-grid').innerHTML = [1,2,3].map(()=>`
+    <div class="shimmer-card"><div class="shimmer-img"></div>
+    <div class="shimmer-body"><div class="shimmer-line" style="width:70%"></div>
+    <div class="shimmer-line" style="width:45%"></div><div class="shimmer-line" style="width:90%;margin-top:12px"></div></div></div>`).join('');
+}
+function shimmerList() {
+  document.getElementById('vendor-list').innerHTML = [1,2,3,4].map(()=>`
+    <div class="shimmer-row"><div class="shimmer-icon"></div>
+    <div class="shimmer-info"><div class="shimmer-line" style="width:60%;height:14px"></div>
+    <div class="shimmer-line" style="width:40%;height:10px"></div></div></div>`).join('');
+}
+
+async function load() {
+  shimmerFeatured(); shimmerList();
+  if (!sb) {
+    const eb = document.getElementById('error-bar');
+    eb.style.display = 'flex';
+    document.getElementById('error-msg').textContent =
+      'Supabase client failed to initialize. Check your API key.';
+    empty('featured-grid', true);
+    empty('vendor-list', false);
+    return;
+  }
+  try {
+    let q = sb.from('vendors').select('*').eq('is_active', true)
+      .order('is_featured',{ascending:false}).order('rating',{ascending:false});
+    if (activeCat !== 'all') q = q.eq('category', activeCat);
+    const {data, error} = await q;
+    if (error) throw error;
+    vendors = data || [];
+    const el = document.getElementById('error-bar');
+    el.style.display = 'none';
+    updateStats();
+    renderFeatured();
+    renderList();
+    renderSubCats();
+    loadDeals();
+  } catch(e) {
+    console.error(e);
+    const eb = document.getElementById('error-bar');
+    eb.style.display = 'flex';
+    document.getElementById('error-msg').textContent =
+      'Cannot connect to database — make sure your Supabase project is active and the vendors table exists.';
+    empty('featured-grid', true);
+    empty('vendor-list', false);
+  }
+}
+
+function updateStats() {
+  document.getElementById('stat-count').textContent = vendors.length + '+';
+  const r = vendors.filter(v=>v.rating>0);
+  if(r.length) {
+    const avg = r.reduce((a,b)=>a+parseFloat(b.rating),0)/r.length;
+    document.getElementById('stat-rating').textContent = avg.toFixed(1)+'★';
+  }
+}
+
+function renderCats() {
+  document.getElementById('cats-grid').innerHTML = CATS.map(c=>`
+    <div class="cat-item ${activeCat===c.id?'active':''}" onclick="switchCat('${c.id}')">
+      <div class="cat-icon" style="background:${c.bg};"><span style="font-size:24px;">${c.emoji}</span></div>
+      <span class="cat-label">${c.label}</span>
+    </div>`).join('');
+}
+
+function renderFilters() {
+  let html = `
+    ${userLat ? `<div class="filter-pill ${activeFilters.nearby?'on':''}" onclick="toggleFilter('nearby')"><i class="ri-map-pin-line"></i> Within 5km</div>` : ''}
+    <div class="filter-pill ${activeFilters.topRated?'on':''}" onclick="toggleFilter('topRated')"><i class="ri-star-line"></i> Top rated</div>
+    <div class="filter-pill ${activeFilters.verified?'on':''}" onclick="toggleFilter('verified')"><i class="ri-shield-check-line"></i> Verified only</div>
+    <div class="filter-pill ${activeFilters.openNow?'on':''}" onclick="toggleFilter('openNow')"><i class="ri-door-open-line"></i> Open now</div>`;
+  if (activeCat === 'kids') {
+    html += `
+    <div class="filter-pill ${activeFilters.trialClass?'on':''}" onclick="toggleFilter('trialClass')"><i class="ri-gift-line"></i> Free trial</div>
+    <div class="filter-pill ${activeFilters.hasTransport?'on':''}" onclick="toggleFilter('hasTransport')"><i class="ri-bus-line"></i> Transport</div>`;
+  }
+  document.getElementById('filter-bar').innerHTML = html;
+}
+
+function renderSubCats() {
+  const subs = ['All', ...new Set(vendors.map(v=>v.sub_category).filter(Boolean))];
+  document.getElementById('sub-cats').innerHTML = subs.map(s=>`
+    <div class="sub-cat ${activeSub===s?'on':''}" onclick="switchSub('${s}')">${s}</div>`).join('');
+}
+
+function renderFeatured() {
+  const cat = CATS.find(c=>c.id===activeCat);
+  document.getElementById('feat-title').innerHTML =
+    `<i class="ri-award-line" style="color:#F26B1D;"></i> ${activeCat==='all'?'Featured near you':'Featured '+cat.label}`;
+  let list = vendors.filter(v=>v.is_featured);
+  if (userLat) list.sort((a, b) => {
+    const da = (a.lat && a.lng) ? getDistance(userLat, userLng, a.lat, a.lng) : 999;
+    const db = (b.lat && b.lng) ? getDistance(userLat, userLng, b.lat, b.lng) : 999;
+    return da - db;
+  });
+  list = list.slice(0,3);
+  if (!list.length) { empty('featured-grid', true); return; }
+  document.getElementById('featured-grid').innerHTML = list.map(v=>{
+    const s=sty(v.category);
+    const open = isVendorOpen(v);
+    return `<div class="feat-card fade-in" onclick="showModal('${v.id}')">
+      <div class="feat-img" style="background:${s.bg};${v.image_url?'background:url('+v.image_url+') center/cover;':''}">
+        ${v.image_url?'':'<i class="'+s.icon+'" style="color:'+s.ic+';font-size:42px;"></i>'}
+        <span class="feat-badge">FEATURED</span>
+        ${v.is_verified?`<span class="feat-badge v"><i class="ri-shield-check-fill" style="font-size:10px;"></i> Verified</span>`:''}
+      </div>
+      <div class="feat-body">
+        <div class="feat-name">${v.name}</div>
+        <div class="feat-type">${v.sub_category||v.category}</div>
+        <div class="feat-meta">
+          <div class="feat-rating"><i class="ri-star-fill"></i> ${v.rating||'New'} <span style="color:#94a3b8;font-weight:400">${v.review_count?'('+v.review_count+')':''}</span></div>
+          <div class="feat-dist"><i class="ri-map-pin-2-line"></i> ${getVendorDistance(v) || v.area}</div>
+          <span class="open" style="${open?'':'background:#fef2f2;color:#dc2626;'}">${open?'Open':'Closed'}</span>
+        </div>
+      </div>
+    </div>`;}).join('');
+}
+
+function renderList() {
+  const cat = CATS.find(c=>c.id===activeCat);
+  document.getElementById('nearby-title').innerHTML =
+    `<i class="ri-map-pin-line" style="color:#F26B1D;"></i> ${activeCat==='all'?'All vendors nearby':'All '+cat.label+' nearby'}`;
+  let list = vendors;
+  if (activeSub !== 'All') list = list.filter(v=>v.sub_category===activeSub);
+  list = applyFilters(list);
+  if (!list.length) { empty('vendor-list', false); return; }
+  const visible = list.slice(0, vendorsShown);
+  document.getElementById('vendor-list').innerHTML = visible.map(v=>{
+    const s=sty(v.category);
+    const open = isVendorOpen(v);
+    return `<div class="vendor-card fade-in" onclick="showModal('${v.id}')">
+      <div class="vendor-icon" style="background:${s.bg};${v.image_url?'background:url('+v.image_url+') center/cover;':''}">${v.image_url?'':'<i class="'+s.icon+'" style="color:'+s.ic+';font-size:24px;"></i>'}</div>
+      <div class="vendor-info">
+        <div class="vendor-name">${v.name}</div>
+        <div class="vendor-type">${v.sub_category||v.category}${v.experience_years?' · '+v.experience_years+' yrs':''}</div>
+        <div class="vendor-tags">
+          ${v.is_verified?'<span class="vtag vtag-v">Verified</span>':''}
+          <span class="vtag vtag-o" style="${open?'':'background:#fef2f2;color:#dc2626;'}">${open?'Open':'Closed'}</span>
+          ${v.is_featured?'<span class="vtag vtag-f">Featured</span>':''}
+          ${getDistanceBadge(v)}
+          ${v.category==='kids'&&v.age_group_min?'<span class="vtag" style="background:#FFF0F5;color:#C4388A;">Ages '+v.age_group_min+'–'+v.age_group_max+'</span>':''}
+          ${v.category==='kids'&&v.has_trial_class?'<span class="vtag" style="background:#f0fdf4;color:#16a34a;">Free trial</span>':''}
+          ${v.category==='kids'&&v.has_transport?'<span class="vtag" style="background:#EBF4FF;color:#1C6EA4;">Transport</span>':''}
+        </div>
+      </div>
+      <div class="vendor-right">
+        <div class="vendor-rating"><i class="ri-star-fill"></i> ${v.rating||'New'}</div>
+        <div class="vendor-dist"><i class="ri-map-pin-2-line"></i> ${getVendorDistance(v) || v.area}</div>
+      </div>
+      <i class="ri-arrow-right-s-line" style="color:#cbd5e1;font-size:20px;"></i>
+    </div>`;}).join('');
+  if (list.length > vendorsShown) {
+    document.getElementById('vendor-list').innerHTML += `
+      <div style="text-align:center;padding:16px 0;">
+        <button onclick="loadMore()" style="padding:12px 32px;background:var(--white);border:1.5px solid var(--border);border-radius:12px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:var(--indigo);cursor:pointer;transition:all .15s;"
+         onmouseover="this.style.borderColor='var(--saffron)';this.style.color='var(--saffron)'"
+         onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--indigo)'">
+          Show more (${list.length - vendorsShown} remaining)
+        </button>
+      </div>`;
+  }
+}
+
+function loadMore() {
+  vendorsShown += VENDORS_PER_PAGE;
+  renderList();
+}
+
+function empty(id, isFeat) {
+  document.getElementById(id).innerHTML =
+    `<div class="empty" ${isFeat?'style="grid-column:1/-1"':''}><div class="empty-icon">📍</div>
+    <div class="empty-title">No vendors yet in this category</div>
+    <div class="empty-sub">Add vendors via Supabase → Table Editor → Insert row</div></div>`;
+}
+
+function showModal(id) {
+  currentVendor = vendors.find(x=>String(x.id)===String(id)) || null;
+  if (currentVendor) setTimeout(updateSaveButton, 50);
+  const v = vendors.find(x=>String(x.id)===String(id));
+  if (!v) return;
+  const s = sty(v.category);
+  if (v.image_url) {
+    document.getElementById('modal-img').style.background = `url(${v.image_url}) center/cover`;
+    document.getElementById('modal-img').innerHTML = '';
+  } else {
+    document.getElementById('modal-img').style.background = s.bg;
+    document.getElementById('modal-img').innerHTML = `<i class="${s.icon}" style="color:${s.ic};font-size:54px;"></i>`;
+  }
+  document.getElementById('modal-name').textContent = v.name;
+  document.getElementById('modal-type').textContent = v.sub_category||v.category;
+  const vDist = getVendorDistance(v);
+  document.getElementById('modal-stats').innerHTML = `
+    <div class="mstat"><div class="mstat-val" style="color:#FFAA00;">★ ${v.rating||'New'}</div><div class="mstat-lbl">${v.review_count||0} reviews</div></div>
+    <div class="mstat"><div class="mstat-val" style="color:#F26B1D;font-size:13px;">${vDist || v.area}</div><div class="mstat-lbl">${vDist ? v.area : 'Area'}</div></div>
+    <div class="mstat"><div class="mstat-val" style="color:${isVendorOpen(v)?'#16a34a':'#dc2626'};">${isVendorOpen(v)?'Open':'Closed'}</div><div class="mstat-lbl">Status</div></div>`;
+  document.getElementById('modal-details').innerHTML = `
+    <div class="modal-detail-row"><i class="ri-phone-line"></i><span class="mdlbl">Phone</span><span class="mdval link" onclick="window.location.href='tel:${v.phone_primary}'">${v.phone_primary}</span></div>
+    ${v.address_line?`<div class="modal-detail-row"><i class="ri-map-pin-2-line"></i><span class="mdlbl">Address</span><span class="mdval">${v.address_line}, ${v.area}</span></div>`:''}
+    ${v.working_hours?`<div class="modal-detail-row"><i class="ri-time-line"></i><span class="mdlbl">Hours</span><span class="mdval">${typeof v.working_hours==='object'?Object.values(v.working_hours)[0]:v.working_hours}</span></div>`:''}
+    ${v.experience_years?`<div class="modal-detail-row"><i class="ri-user-star-line"></i><span class="mdlbl">Experience</span><span class="mdval">${v.experience_years} years</span></div>`:''}
+    ${v.languages?`<div class="modal-detail-row"><i class="ri-translate-line"></i><span class="mdlbl">Languages</span><span class="mdval">${Array.isArray(v.languages)?v.languages.join(', '):v.languages}</span></div>`:''}`;
+  const svcs = Array.isArray(v.services)?v.services:[];
+  document.getElementById('modal-services').innerHTML = svcs.length
+    ? svcs.map(s=>`<span class="service-chip">${s}</span>`).join('')
+    : '<span style="font-size:12px;color:#94a3b8;">No services listed yet</span>';
+  // Kids-specific info
+  const kidsInfoEl = document.getElementById('modal-kids-info');
+  if (v.category === 'kids') {
+    let kidsHtml = '';
+    if (v.age_group_min) kidsHtml += `<span class="service-chip" style="background:#FFF0F5;color:#C4388A;"><i class="ri-user-heart-line" style="font-size:12px;"></i> Ages ${v.age_group_min}–${v.age_group_max || '16'}</span>`;
+    if (v.fee_range) kidsHtml += `<span class="service-chip" style="background:#FFF8E0;color:#B8860B;"><i class="ri-money-rupee-circle-line" style="font-size:12px;"></i> ${v.fee_range}</span>`;
+    if (v.batch_timings) kidsHtml += `<span class="service-chip" style="background:#EBF4FF;color:#1C6EA4;"><i class="ri-time-line" style="font-size:12px;"></i> ${v.batch_timings}</span>`;
+    if (v.has_trial_class) kidsHtml += `<span class="service-chip" style="background:#f0fdf4;color:#16a34a;"><i class="ri-gift-line" style="font-size:12px;"></i> Free trial class</span>`;
+    if (v.has_transport) kidsHtml += `<span class="service-chip" style="background:#E0F5FF;color:#0B7A8B;"><i class="ri-bus-line" style="font-size:12px;"></i> Pick-up / drop available</span>`;
+    if (v.gender_pref) kidsHtml += `<span class="service-chip"><i class="ri-group-line" style="font-size:12px;"></i> ${v.gender_pref}</span>`;
+    if (v.safety_features) kidsHtml += `<span class="service-chip" style="background:#f0fdf4;color:#16a34a;"><i class="ri-shield-check-line" style="font-size:12px;"></i> ${Array.isArray(v.safety_features)?v.safety_features.join(', '):v.safety_features}</span>`;
+    if (kidsHtml) {
+      kidsInfoEl.style.display = 'block';
+      document.getElementById('modal-kids-details').innerHTML = kidsHtml;
+    } else { kidsInfoEl.style.display = 'none'; }
+  } else { kidsInfoEl.style.display = 'none'; }
+  const callBtn = document.getElementById('modal-call');
+  callBtn.innerHTML = `<i class="ri-phone-line"></i> ${v.phone_primary}`;
+  callBtn.onclick = ()=> window.location.href=`tel:${v.phone_primary}`;
+  document.getElementById('modal-overlay').classList.add('open');
+  history.replaceState(null, '', '#vendor=' + v.id);
+  const profileSlug = v.slug || makeSlug(v.name, v.area);
+  document.getElementById('modal-profile-link').href = '/vendor.html?slug=' + profileSlug;
+  selectedRating = 0;
+  document.querySelectorAll('.star-pick').forEach(s => s.classList.remove('on'));
+  document.getElementById('review-form').classList.remove('open');
+  document.getElementById('review-text').value = '';
+  if (currentUser) {
+    document.getElementById('write-review-label').textContent = 'Write a review';
+  } else {
+    document.getElementById('write-review-label').textContent = 'Sign in to write a review';
+  }
+  loadReviews(v.id);
+  loadVendorDeals(v.id);
+}
+
+function closeModal(e) {
+  if (e.target===document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+    history.replaceState(null, '', window.location.pathname);
+  }
+}
+
+function handleSearch(q) {
+  if (!q.trim()) { renderList(); return; }
+  const lo = q.toLowerCase();
+  const res = vendors.filter(v=>
+    v.name.toLowerCase().includes(lo)||
+    (v.sub_category&&v.sub_category.toLowerCase().includes(lo))||
+    v.category.toLowerCase().includes(lo)||
+    (v.area&&v.area.toLowerCase().includes(lo))||
+    (Array.isArray(v.services)&&v.services.some(s=>s.toLowerCase().includes(lo)))
+  );
+  document.getElementById('vendor-list').innerHTML = res.length
+    ? res.map(v=>{const s=sty(v.category);const open=isVendorOpen(v);return `
+      <div class="vendor-card fade-in" onclick="showModal('${v.id}')">
+        <div class="vendor-icon" style="background:${s.bg};${v.image_url?'background:url('+v.image_url+') center/cover;':''}">${v.image_url?'':'<i class="'+s.icon+'" style="color:'+s.ic+';font-size:24px;"></i>'}</div>
+        <div class="vendor-info">
+          <div class="vendor-name">${v.name}</div>
+          <div class="vendor-type">${v.sub_category||v.category} · ${v.area}</div>
+          <div class="vendor-tags">${v.is_verified?'<span class="vtag vtag-v">Verified</span>':''}<span class="vtag vtag-o" style="${open?'':'background:#fef2f2;color:#dc2626;'}">${open?'Open':'Closed'}</span>${getDistanceBadge(v)}</div>
+        </div>
+        <div class="vendor-right">
+          <div class="vendor-rating"><i class="ri-star-fill"></i> ${v.rating||'New'}</div>
+        </div>
+        <i class="ri-arrow-right-s-line" style="color:#cbd5e1;font-size:20px;"></i>
+      </div>`;}).join('')
+    : `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">No results for "${q}"</div><div class="empty-sub">Try plumber, food, electrician or an area name</div></div>`;
+}
+
+// ── GOOGLE AUTH ──
+async function signInWithGoogle() {
+  await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin }
+  });
+}
+
+async function signOut() {
+  await sb.auth.signOut();
+  updateAuthUI(null);
+  savedVendorIds = [];
+  document.getElementById('user-dropdown').style.display = 'none';
+  toast('Signed out');
+}
+
+function toggleUserMenu() {
+  const dd = document.getElementById('user-dropdown');
+  dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+}
+
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('user-menu-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    document.getElementById('user-dropdown').style.display = 'none';
+  }
+});
+
+function updateAuthUI(user) {
+  const signinBtn = document.getElementById('signin-btn');
+  const menuWrap = document.getElementById('user-menu-wrap');
+  if (user) {
+    signinBtn.style.display = 'none';
+    menuWrap.style.display = 'block';
+    const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
+    const avatar = user.user_metadata?.avatar_url;
+    document.getElementById('drop-name').textContent = name;
+    document.getElementById('drop-email').textContent = user.email || '';
+    document.getElementById('user-initials').textContent = name.charAt(0).toUpperCase();
+    if (avatar) {
+      document.getElementById('user-avatar-img').src = avatar;
+      document.getElementById('user-avatar-img').style.display = 'block';
+      document.getElementById('user-initials').style.display = 'none';
+    }
+  } else {
+    signinBtn.style.display = 'flex';
+    menuWrap.style.display = 'none';
+  }
+}
+
+// ── SAVED VENDORS ──
+let savedVendorIds = [];
+let currentUser = null;
+
+async function loadSavedVendors(userId) {
+  try {
+    const { data } = await sb.from('saved_vendors').select('vendor_id').eq('user_id', userId);
+    savedVendorIds = (data || []).map(r => String(r.vendor_id));
+  } catch(e) { savedVendorIds = []; }
+}
+
+async function toggleSaveVendor() {
+  if (!currentUser) { signInWithGoogle(); return; }
+  if (!currentVendor) return;
+  const vid = String(currentVendor.id);
+  const btn = document.getElementById('save-vendor-btn');
+  const lbl = document.getElementById('save-btn-label');
+  if (savedVendorIds.includes(vid)) {
+    await sb.from('saved_vendors').delete().eq('user_id', currentUser.id).eq('vendor_id', vid);
+    savedVendorIds = savedVendorIds.filter(x => x !== vid);
+    btn.innerHTML = '<i class="ri-heart-3-line"></i> <span id="save-btn-label">Save</span>';
+    toast('Removed from saved');
+  } else {
+    await sb.from('saved_vendors').insert([{ user_id: currentUser.id, vendor_id: vid }]);
+    savedVendorIds.push(vid);
+    btn.innerHTML = '<i class="ri-heart-fill" style="color:#dc2626;"></i> <span id="save-btn-label">Saved</span>';
+    toast('Saved!', 'success');
+  }
+}
+
+function updateSaveButton() {
+  if (!currentVendor) return;
+  const isSaved = savedVendorIds.includes(String(currentVendor.id));
+  const btn = document.getElementById('save-vendor-btn');
+  if (isSaved) {
+    btn.innerHTML = '<i class="ri-heart-fill" style="color:#dc2626;"></i> <span id="save-btn-label">Saved</span>';
+  } else {
+    btn.innerHTML = '<i class="ri-heart-3-line"></i> <span id="save-btn-label">Save</span>';
+  }
+}
+
+async function showSaved() {
+  if (!currentUser) { signInWithGoogle(); return; }
+  const saved = vendors.filter(v => savedVendorIds.includes(String(v.id)));
+  document.getElementById('nearby-title').innerHTML = '<i class="ri-heart-fill" style="color:#dc2626;"></i> Your saved vendors';
+  document.getElementById('sub-cats').innerHTML = '';
+  if (!saved.length) {
+    document.getElementById('vendor-list').innerHTML = '<div class="empty"><div class="empty-icon">♡</div><div class="empty-title">No saved vendors yet</div><div class="empty-sub">Tap the heart icon on any vendor to save them here</div></div>';
+    return;
+  }
+  document.getElementById('vendor-list').innerHTML = saved.map(v => {
+    const s = sty(v.category);
+    const open = isVendorOpen(v);
+    return `<div class="vendor-card fade-in" onclick="showModal('${v.id}')">
+      <div class="vendor-icon" style="background:${s.bg};${v.image_url?'background:url('+v.image_url+') center/cover;':''}">${v.image_url?'':'<i class="'+s.icon+'" style="color:'+s.ic+';font-size:24px;"></i>'}</div>
+      <div class="vendor-info">
+        <div class="vendor-name">${v.name}</div>
+        <div class="vendor-type">${v.sub_category||v.category} · ${v.area}</div>
+        <div class="vendor-tags">${v.is_verified?'<span class="vtag vtag-v">Verified</span>':''}<span class="vtag vtag-o" style="${open?'':'background:#fef2f2;color:#dc2626;'}">${open?'Open':'Closed'}</span>${getDistanceBadge(v)}</div>
+      </div>
+      <div class="vendor-right">
+        <div class="vendor-rating"><i class="ri-star-fill"></i> ${v.rating||'New'}</div>
+        <div class="vendor-dist"><i class="ri-map-pin-2-line"></i> ${getVendorDistance(v) || v.area}</div>
+      </div>
+      <i class="ri-arrow-right-s-line" style="color:#cbd5e1;font-size:20px;"></i>
+    </div>`;}).join('');
+}
+
+// ── AUTH STATE LISTENER ──
+sb.auth.onAuthStateChange(async (event, session) => {
+  currentUser = session?.user || null;
+  updateAuthUI(currentUser);
+  if (currentUser) {
+    await loadSavedVendors(currentUser.id);
+  }
+});
+
+// Check existing session on load
+sb.auth.getSession().then(({ data: { session } }) => {
+  currentUser = session?.user || null;
+  updateAuthUI(currentUser);
+  if (currentUser) loadSavedVendors(currentUser.id);
+});
+
+function toast(msg, type='') {
+  let t = document.getElementById('toast-msg');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast-msg';
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:11px 18px;border-radius:12px;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;color:#fff;z-index:9999;transition:all .3s;transform:translateY(60px);opacity:0;pointer-events:none;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.background = type==='success' ? '#16a34a' : '#1C2B5E';
+  t.style.transform = 'translateY(0)';
+  t.style.opacity = '1';
+  setTimeout(() => { t.style.transform='translateY(60px)'; t.style.opacity='0'; }, 2500);
+}
+
+
+// ── REVIEWS ──
+let selectedRating = 0;
+let reviewsVendorId = null;
+
+function toggleReviewForm() {
+  if (!currentUser) {
+    document.getElementById('write-review-label').textContent = 'Sign in to write a review';
+    setTimeout(() => signInWithGoogle(), 300);
+    return;
+  }
+  const form = document.getElementById('review-form');
+  form.classList.toggle('open');
+}
+
+function setRating(r) {
+  selectedRating = r;
+  document.querySelectorAll('.star-pick').forEach((s,i) => {
+    s.classList.toggle('on', i < r);
+  });
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadReviews(vendorId) {
+  reviewsVendorId = vendorId;
+  const el = document.getElementById('reviews-list');
+  el.innerHTML = '<div class="no-reviews">Loading reviews...</div>';
+  try {
+    const { data, error } = await sb
+      .from('reviews')
+      .select('*')
+      .eq('vendor_id', vendorId)
+      .order('created_at', { ascending: false })
+      .limit(10);
+    if (error) {
+      if (error.code === '42P01' || error.message?.includes('does not exist')) {
+        el.innerHTML = '<div class="no-reviews">Reviews coming soon</div>';
+      } else {
+        throw error;
+      }
+      return;
+    }
+    if (!data || !data.length) {
+      el.innerHTML = '<div class="no-reviews">No reviews yet — be the first to review!</div>';
+      return;
+    }
+    el.innerHTML = data.map(r => {
+      const stars = Array.from({length:5},(_,i) =>
+        `<span class="${i < r.rating ? 'star-filled' : 'star-empty'}">★</span>`).join('');
+      const name = escHtml(r.user_name || 'User');
+      const initials = name.charAt(0).toUpperCase();
+      const date = new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+      return `<div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar">${r.user_avatar ? `<img src="${escHtml(r.user_avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" onerror="this.style.display='none';this.parentNode.textContent='${initials}'">` : initials}</div>
+          <div class="review-meta">
+            <div class="review-name">${name}</div>
+            <div class="review-date">${date}</div>
+          </div>
+          <div class="review-stars">${stars}</div>
+        </div>
+        ${r.comment ? `<div class="review-text">${escHtml(r.comment)}</div>` : ''}
+      </div>`;
+    }).join('');
+  } catch(e) {
+    console.error('Reviews load error:', e);
+    el.innerHTML = '<div class="no-reviews">Could not load reviews — please try again later</div>';
+  }
+}
+
+async function submitReview() {
+  if (!currentUser) { signInWithGoogle(); return; }
+  if (!selectedRating) { toast('Please select a star rating', 'error'); return; }
+  if (!reviewsVendorId) return;
+  const comment = document.getElementById('review-text').value.trim();
+  const btn = document.getElementById('submit-review-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+  try {
+    const { error } = await sb.from('reviews').insert([{
+      vendor_id: reviewsVendorId,
+      user_id: currentUser.id,
+      user_name: currentUser.user_metadata?.full_name || currentUser.email?.split('@')[0] || 'User',
+      user_avatar: currentUser.user_metadata?.avatar_url || null,
+      rating: selectedRating,
+      comment: comment || null,
+    }]);
+    if (error) throw error;
+    // Update vendor rating in vendors table
+    const { data: reviews } = await sb.from('reviews').select('rating').eq('vendor_id', reviewsVendorId);
+    if (reviews?.length) {
+      const avg = (reviews.reduce((a,b) => a + b.rating, 0) / reviews.length).toFixed(1);
+      await sb.from('vendors').update({ rating: avg, review_count: reviews.length }).eq('id', reviewsVendorId);
+    }
+    document.getElementById('review-text').value = '';
+    selectedRating = 0;
+    document.querySelectorAll('.star-pick').forEach(s => s.classList.remove('on'));
+    document.getElementById('review-form').classList.remove('open');
+    await loadReviews(reviewsVendorId);
+    await load();
+    toast('Review submitted!', 'success');
+  } catch(e) {
+    console.error(e);
+    toast(e.code === '23505' ? 'You already reviewed this vendor' : 'Submit failed', 'error');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Submit review';
+}
+
+
+// ── WHATSAPP INTEGRATION ──
+function openWhatsApp() {
+  if (!currentVendor) return;
+  const v = currentVendor;
+  const s = sty(v.category);
+
+  // Populate modal
+  document.getElementById('wa-vendor-icon').style.background = s.bg;
+  document.getElementById('wa-vendor-icon').innerHTML = `<i class="${s.icon}" style="color:${s.ic};font-size:18px;"></i>`;
+  document.getElementById('wa-vendor-name').textContent = v.name;
+  document.getElementById('wa-vendor-type').textContent = v.sub_category || v.category;
+
+  // Pre-fill name from Google account
+  if (currentUser) {
+    document.getElementById('wa-your-name').value = currentUser.user_metadata?.full_name || '';
+  }
+
+  // Populate services dropdown
+  const svcEl = document.getElementById('wa-service');
+  svcEl.innerHTML = '<option value="">Select a service</option>';
+  const services = Array.isArray(v.services) ? v.services : [];
+  services.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    svcEl.appendChild(opt);
+  });
+  if (!services.length) {
+    const opt = document.createElement('option');
+    opt.value = 'General enquiry';
+    opt.textContent = 'General enquiry';
+    svcEl.appendChild(opt);
+  }
+
+  // Pre-fill default message
+  document.getElementById('wa-message').value = '';
+
+  document.getElementById('wa-overlay').classList.add('open');
+}
+
+function sendWhatsApp() {
+  if (!currentVendor) return;
+  const v = currentVendor;
+  const name = document.getElementById('wa-your-name').value.trim();
+  const service = document.getElementById('wa-service').value;
+  const message = document.getElementById('wa-message').value.trim();
+
+  if (!name) {
+    document.getElementById('wa-your-name').style.borderColor = '#dc2626';
+    document.getElementById('wa-your-name').focus();
+    return;
+  }
+
+  // Build the WhatsApp message
+  const lines = [];
+  lines.push(`Hi ${v.name},`);
+  lines.push('');
+  lines.push(`I found your listing on *Lokalii* and would like to enquire.`);
+  lines.push('');
+  if (service) lines.push(`*Service needed:* ${service}`);
+  if (message) lines.push(`*Details:* ${message}`);
+  lines.push('');
+  lines.push(`*My name:* ${name}`);
+  lines.push('');
+  lines.push('_Sent via Lokalii.in_');
+
+  const text = lines.join('\n');
+  const phone = (v.phone_whatsapp || v.phone_primary || '').replace(/[^0-9]/g,'');
+
+  if (!phone) {
+    toast('No phone number available for this vendor', 'error');
+    return;
+  }
+
+  // Add country code if missing
+  const fullPhone = phone.startsWith('91') ? phone : '91' + phone;
+  const waUrl = `https://wa.me/${fullPhone}?text=${encodeURIComponent(text)}`;
+
+  window.open(waUrl, '_blank');
+  document.getElementById('wa-overlay').classList.remove('open');
+  toast('Opening WhatsApp...', 'success');
+}
+
+function closeWaModal(e) {
+  if (e.target === document.getElementById('wa-overlay')) {
+    document.getElementById('wa-overlay').classList.remove('open');
+  }
+}
+
+
+// ── PWA INSTALL ──
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const dismissed = localStorage.getItem('pwa-dismissed');
+  if (!dismissed) {
+    setTimeout(() => {
+      document.getElementById('pwa-banner').classList.add('show');
+    }, 3000);
+  }
+});
+
+const pwaInstallBtn = document.getElementById('pwa-install-btn');
+if (pwaInstallBtn) pwaInstallBtn.addEventListener('click', async () => {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isAndroid = /android/i.test(navigator.userAgent);
+
+  if (deferredPrompt) {
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('pwa-banner').classList.remove('show');
+      if (outcome === 'accepted') {
+        toast('Lokalii added to home screen!', 'success');
+      }
+      return;
+    } catch(e) {
+      deferredPrompt = null;
+    }
+  }
+
+  // Fallback — show manual instructions
+  document.getElementById('pwa-banner').classList.remove('show');
+  if (isIOS) {
+    showPwaInstructions('ios');
+  } else if (isAndroid) {
+    showPwaInstructions('android');
+  } else {
+    showPwaInstructions('desktop');
+  }
+});
+
+function showPwaInstructions(platform) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;display:flex;align-items:flex-end;justify-content:center;padding:20px;';
+  const msgs = {
+    ios: { title: 'Install on iPhone', steps: ['Tap the <strong>Share button</strong> (□↑) at the bottom of Safari', 'Scroll down and tap <strong>"Add to Home Screen"</strong>', 'Tap <strong>Add</strong> — Lokalii appears on your home screen!'], note: 'Use Safari browser for best results' },
+    android: { title: 'Install on Android', steps: ['Tap the <strong>3-dot menu</strong> (⋮) in Chrome top right', 'Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>', 'Tap <strong>Add</strong> — Lokalii appears on your home screen!'], note: 'Use Chrome browser for best results' },
+    desktop: { title: 'Install Lokalii', steps: ['Click the <strong>install icon</strong> (⊕) in your browser address bar', 'Click <strong>Install</strong> in the popup', 'Lokalii opens as a standalone app!'], note: 'Works on Chrome and Edge' },
+  };
+  const m = msgs[platform];
+  overlay.innerHTML = `<div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:440px;padding:24px;font-family:'Outfit',system-ui,sans-serif;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div style="font-size:17px;font-weight:800;color:#1C2B5E;">${m.title}</div>
+      <button onclick="this.closest('[style*=fixed]').remove()" style="background:#F5F4F0;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;">×</button>
+    </div>
+    ${m.steps.map((s,i) => `<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;">
+      <div style="width:26px;height:26px;border-radius:50%;background:#1C2B5E;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</div>
+      <div style="font-size:13px;color:#1a1a1a;line-height:1.6;padding-top:3px;">${s}</div>
+    </div>`).join('')}
+    <div style="background:#FFF0E0;border-radius:10px;padding:10px 12px;font-size:12px;color:#854d0e;margin-top:6px;">💡 ${m.note}</div>
+  </div>`;
+  overlay.addEventListener('click', e => { if(e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+function dismissPWA() {
+  document.getElementById('pwa-banner').classList.remove('show');
+  localStorage.setItem('pwa-dismissed', '1');
+}
+
+window.addEventListener('appinstalled', () => {
+  toast('Lokalii installed successfully!', 'success');
+  document.getElementById('pwa-banner').classList.remove('show');
+});
+
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('/sw.js');
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            newWorker.postMessage('skipWaiting');
+            window.location.reload();
+          }
+        });
+      });
+    } catch(e) {}
+  });
+}
+function switchCat(id) { activeCat=id; activeSub='All'; vendorsShown=VENDORS_PER_PAGE; activeFilters.trialClass=false; activeFilters.hasTransport=false; renderCats(); renderFilters(); load(); window.scrollTo({top:0,behavior:'smooth'}); }
+function switchSub(s) { activeSub=s; vendorsShown=VENDORS_PER_PAGE; renderSubCats(); renderList(); }
+
+function mnavGo(tab) {
+  document.querySelectorAll('.mnav-item').forEach(el=>el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  switch(tab) {
+    case 'home':
+      activeCat='all'; activeSub='All'; renderCats(); load();
+      window.scrollTo({top:0,behavior:'smooth'});
+      break;
+    case 'search':
+      const heroInput = document.getElementById('hero-input');
+      heroInput.focus();
+      heroInput.scrollIntoView({behavior:'smooth',block:'center'});
+      break;
+    case 'explore':
+      document.getElementById('cats-grid').scrollIntoView({behavior:'smooth',block:'start'});
+      break;
+    case 'saved':
+      showSaved();
+      document.getElementById('vendor-list').scrollIntoView({behavior:'smooth',block:'start'});
+      break;
+    case 'profile':
+      if (currentUser) { toggleUserMenu(); }
+      else { signInWithGoogle(); }
+      break;
+  }
+}
+
+function viewAll() {
+  document.getElementById('vendor-list').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+
+function toggleFilter(key) {
+  activeFilters[key] = !activeFilters[key];
+  renderFilters();
+  renderList();
+}
+
+function applyFilters(list) {
+  let result = [...list];
+  if (activeFilters.verified) result = result.filter(v => v.is_verified);
+  if (activeFilters.openNow) result = result.filter(v => isVendorOpen(v));
+  if (activeFilters.trialClass) result = result.filter(v => v.has_trial_class);
+  if (activeFilters.hasTransport) result = result.filter(v => v.has_transport);
+  // Within 5km radius filter
+  if (activeFilters.nearby && userLat) {
+    result = result.filter(v => {
+      if (!v.lat || !v.lng) return false;
+      return getDistance(userLat, userLng, v.lat, v.lng) <= 5;
+    });
+  }
+  // Always sort by distance when location is set (nearest first)
+  if (userLat) {
+    result.sort((a, b) => {
+      const da = (a.lat && a.lng) ? getDistance(userLat, userLng, a.lat, a.lng) : 999;
+      const db = (b.lat && b.lng) ? getDistance(userLat, userLng, b.lat, b.lng) : 999;
+      return da - db;
+    });
+  }
+  // Top rated overrides distance sort if selected
+  if (activeFilters.topRated) result.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  return result;
+}
+
+function parseTime(str) {
+  if (!str) return null;
+  str = str.trim().toLowerCase();
+  if (str === 'closed') return null;
+  const match = str.match(/^(\d{1,2}):?(\d{2})?\s*(am|pm)?$/i);
+  if (!match) return null;
+  let h = parseInt(match[1]);
+  const m = parseInt(match[2] || '0');
+  const ampm = (match[3] || '').toLowerCase();
+  if (ampm === 'pm' && h < 12) h += 12;
+  if (ampm === 'am' && h === 12) h = 0;
+  return h * 60 + m;
+}
+
+function isVendorOpen(v) {
+  if (!v.working_hours) return true;
+  const wh = typeof v.working_hours === 'object' ? v.working_hours : {};
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun
+  const currentMin = now.getHours() * 60 + now.getMinutes();
+  let slot = '';
+  if (day === 0) {
+    slot = wh.sun || '';
+  } else if (day === 6) {
+    slot = wh.sat || wh.mon_fri || '';
+  } else {
+    slot = wh.mon_fri || '';
+  }
+  if (!slot) return true;
+  if (slot.toLowerCase() === 'closed') return false;
+  const parts = slot.split(/[–\-—]/);
+  if (parts.length < 2) return true;
+  const open = parseTime(parts[0]);
+  const close = parseTime(parts[1]);
+  if (open === null || close === null) return true;
+  return currentMin >= open && currentMin <= close;
+}
+
+// ── DEALS ──
+let allDeals = [];
+
+async function loadDeals() {
+  try {
+    const { data, error } = await sb
+      .from('deals')
+      .select('*')
+      .eq('is_active', true)
+      .gte('valid_until', new Date().toISOString().split('T')[0])
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    allDeals = data || [];
+    renderDeals();
+  } catch(e) {
+    console.log('Deals table not found or empty — skipping deals section');
+    allDeals = [];
+    document.getElementById('deals-section').style.display = 'none';
+  }
+}
+
+function renderDeals() {
+  const section = document.getElementById('deals-section');
+  const scroll = document.getElementById('deals-scroll');
+  let deals = allDeals;
+  if (activeCat !== 'all') {
+    deals = deals.filter(d => {
+      const v = vendors.find(x => String(x.id) === String(d.vendor_id));
+      return v && v.category === activeCat;
+    });
+  }
+  if (!deals.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  scroll.innerHTML = deals.map(d => {
+    const v = vendors.find(x => String(x.id) === String(d.vendor_id));
+    const s = v ? sty(v.category) : { bg:'#EBF4FF', ic:'#1C2B5E', icon:'ri-store-line' };
+    const validUntil = d.valid_until ? new Date(d.valid_until).toLocaleDateString('en-IN', { day:'numeric', month:'short' }) : '';
+    const isNew = d.created_at && (Date.now() - new Date(d.created_at).getTime()) < 3*24*60*60*1000;
+    const badgeClass = isNew ? 'new' : 'hot';
+    const badgeText = isNew ? 'NEW' : (d.badge_text || 'OFFER');
+    return `<div class="deal-card fade-in" onclick="viewDeal('${d.id}')">
+      <div class="deal-img">
+        ${d.image_url
+          ? `<img src="${d.image_url}" alt="${escHtml(d.title)}" loading="lazy">`
+          : `<div class="deal-img-placeholder"><i class="ri-price-tag-3-line"></i><span>${escHtml(d.discount_text || 'Special Offer')}</span></div>`}
+        <span class="deal-badge ${badgeClass}">${badgeText}</span>
+        ${validUntil ? `<span class="deal-validity">Valid till ${validUntil}</span>` : ''}
+      </div>
+      <div class="deal-body">
+        <div class="deal-vendor">
+          <div class="deal-vendor-icon" style="background:${s.bg};"><i class="${s.icon}" style="color:${s.ic};font-size:13px;"></i></div>
+          <span class="deal-vendor-name">${v ? escHtml(v.name) : 'Unknown vendor'}</span>
+        </div>
+        <div class="deal-title">${escHtml(d.title)}</div>
+        ${d.description ? `<div class="deal-desc">${escHtml(d.description)}</div>` : ''}
+        <div class="deal-footer">
+          <span class="deal-discount">${escHtml(d.discount_text || '')}</span>
+          <span class="deal-area"><i class="ri-map-pin-2-line"></i> ${v ? escHtml(v.area) : ''}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function scrollDeals(dir) {
+  const el = document.getElementById('deals-scroll');
+  el.scrollBy({ left: dir * 300, behavior: 'smooth' });
+}
+
+function viewDeal(dealId) {
+  const d = allDeals.find(x => String(x.id) === String(dealId));
+  if (!d) return;
+  const v = vendors.find(x => String(x.id) === String(d.vendor_id));
+  const s = v ? sty(v.category) : { bg:'#EBF4FF', ic:'#1C2B5E', icon:'ri-store-line' };
+  const imgWrap = document.getElementById('deal-viewer-img-wrap');
+  if (d.image_url) {
+    imgWrap.innerHTML = `<img class="deal-viewer-img" src="${d.image_url}" alt="${escHtml(d.title)}">`;
+  } else {
+    imgWrap.innerHTML = `<div style="height:180px;display:flex;align-items:center;justify-content:center;background:${s.bg};flex-direction:column;gap:8px;">
+      <i class="${s.icon}" style="color:${s.ic};font-size:48px;"></i>
+      <span style="font-size:22px;font-weight:800;color:${s.ic};">${escHtml(d.discount_text || 'Special Offer')}</span>
+    </div>`;
+  }
+  document.getElementById('dv-title').textContent = d.title;
+  document.getElementById('dv-desc').textContent = d.description || '';
+  const validFrom = d.valid_from ? new Date(d.valid_from).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '';
+  const validUntil = d.valid_until ? new Date(d.valid_until).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '';
+  document.getElementById('dv-meta').innerHTML = `
+    ${d.discount_text ? `<span class="deal-viewer-tag" style="color:var(--saffron);"><i class="ri-price-tag-3-fill"></i> ${escHtml(d.discount_text)}</span>` : ''}
+    ${v ? `<span class="deal-viewer-tag" style="color:var(--indigo);"><i class="ri-store-2-line"></i> ${escHtml(v.name)}</span>` : ''}
+    ${validUntil ? `<span class="deal-viewer-tag" style="color:var(--text-secondary);"><i class="ri-calendar-line"></i> ${validFrom ? validFrom+' – ' : 'Till '}${validUntil}</span>` : ''}
+    ${v && v.area ? `<span class="deal-viewer-tag" style="color:var(--text-secondary);"><i class="ri-map-pin-2-line"></i> ${escHtml(v.area)}</span>` : ''}`;
+  const waPhone = v ? (v.phone_whatsapp||v.phone_primary||'').replace(/[^0-9]/g,'') : '';
+  const waFullPhone = waPhone.startsWith('91') ? waPhone : '91'+waPhone;
+  document.getElementById('dv-actions').innerHTML = `
+    ${v ? `<button class="maction maction-outline" onclick="document.getElementById('deal-viewer-overlay').classList.remove('open');showModal('${v.id}')"><i class="ri-store-2-line"></i> View vendor</button>` : ''}
+    ${v && waPhone ? `<button class="maction maction-primary" onclick="window.open('https://wa.me/${waFullPhone}?text=${encodeURIComponent('Hi, I saw your offer on Lokalii and would like to know more!')}','_blank')"><i class="ri-whatsapp-line"></i> Enquire</button>` : ''}`;
+  document.getElementById('deal-viewer-overlay').classList.add('open');
+}
+
+function loadVendorDeals(vendorId) {
+  const section = document.getElementById('modal-deals-section');
+  const list = document.getElementById('modal-deals-list');
+  const vDeals = allDeals.filter(d => String(d.vendor_id) === String(vendorId));
+  if (!vDeals.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  list.innerHTML = vDeals.map(d => {
+    const validUntil = d.valid_until ? new Date(d.valid_until).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '';
+    return `<div class="modal-deal-card" onclick="event.stopPropagation();document.getElementById('modal-overlay').classList.remove('open');viewDeal('${d.id}')">
+      ${d.image_url
+        ? `<img class="modal-deal-img" src="${d.image_url}" alt="${escHtml(d.title)}" loading="lazy">`
+        : `<div class="modal-deal-img-placeholder"><i class="ri-price-tag-3-line" style="font-size:24px;color:var(--mango);"></i><span style="font-size:12px;font-weight:700;color:var(--indigo);">${escHtml(d.discount_text || 'Offer')}</span></div>`}
+      <div class="modal-deal-body">
+        <div class="modal-deal-title">${escHtml(d.title)}</div>
+        <div class="modal-deal-row">
+          <span class="modal-deal-discount">${escHtml(d.discount_text || '')}</span>
+          ${validUntil ? `<span class="modal-deal-validity">Till ${validUntil}</span>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── GEOLOCATION ──
+const HYDERABAD_AREAS = [
+  {name:'Kukatpally', sub:'Kukatpally Housing Board', lat:17.4949, lng:78.3996},
+  {name:'KPHB', sub:'KPHB Colony, Kukatpally', lat:17.4935, lng:78.3880},
+  {name:'Gachibowli', sub:'Financial District', lat:17.4401, lng:78.3489},
+  {name:'Madhapur', sub:'Hitech City', lat:17.4486, lng:78.3908},
+  {name:'Kondapur', sub:'Near Botanical Garden', lat:17.4583, lng:78.3530},
+  {name:'Miyapur', sub:'Near Miyapur Metro', lat:17.4969, lng:78.3548},
+  {name:'Madinaguda', sub:'Near Madinaguda X Roads', lat:17.4945, lng:78.3650},
+  {name:'Chandanagar', sub:'Chanda Nagar', lat:17.4943, lng:78.3293},
+  {name:'Lingampally', sub:'Near Lingampally Station', lat:17.4916, lng:78.3165},
+  {name:'Nizampet', sub:'Nizampet X Roads', lat:17.5101, lng:78.3833},
+  {name:'Bachupally', sub:'Bachupally', lat:17.5234, lng:78.3730},
+  {name:'Pragathi Nagar', sub:'Near Pragathi Nagar', lat:17.5045, lng:78.3920},
+  {name:'Allwyn Colony', sub:'Kukatpally', lat:17.4870, lng:78.3910},
+  {name:'Moosapet', sub:'Near Moosapet X Roads', lat:17.4748, lng:78.4270},
+  {name:'Ameerpet', sub:'Near Metro Station', lat:17.4375, lng:78.4483},
+  {name:'SR Nagar', sub:'Near ESI Hospital', lat:17.4410, lng:78.4540},
+  {name:'Erragadda', sub:'Near Erragadda', lat:17.4555, lng:78.4315},
+  {name:'Begumpet', sub:'Near Begumpet Airport', lat:17.4440, lng:78.4670},
+  {name:'Secunderabad', sub:'Near Clock Tower', lat:17.4399, lng:78.4983},
+  {name:'Jubilee Hills', sub:'Road No 36', lat:17.4326, lng:78.4071},
+  {name:'Banjara Hills', sub:'Road No 12', lat:17.4156, lng:78.4347},
+  {name:'LB Nagar', sub:'Near LB Nagar Metro', lat:17.3457, lng:78.5522},
+  {name:'Dilsukhnagar', sub:'Near Moosarambagh', lat:17.3688, lng:78.5247},
+  {name:'Uppal', sub:'Near Uppal Metro', lat:17.3996, lng:78.5592},
+  {name:'Kompally', sub:'Near Kompally X Roads', lat:17.5440, lng:78.4833},
+  {name:'Beeramguda', sub:'Near Beeramguda', lat:17.5083, lng:78.3102},
+];
+
+let userLat = null, userLng = null, userArea = 'Hyderabad';
+
+function getDistance(lat1, lng1, lat2, lng2) {
+  if (!lat1 || !lng1 || !lat2 || !lng2) return 999;
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function getVendorDistance(v) {
+  if (!userLat || !v.lat) return null;
+  const d = getDistance(userLat, userLng, v.lat, v.lng);
+  if (d < 0.1) return 'Just around the corner';
+  if (d < 1) return (d * 1000).toFixed(0) + 'm away';
+  if (d < 10) return d.toFixed(1) + 'km away';
+  return d.toFixed(0) + 'km away';
+}
+
+function getDistanceBadge(v) {
+  if (!userLat || !v.lat) return '';
+  const d = getDistance(userLat, userLng, v.lat, v.lng);
+  let color, bg, text;
+  if (d < 1) { color = '#16a34a'; bg = '#f0fdf4'; text = (d * 1000).toFixed(0) + 'm'; }
+  else if (d < 3) { color = '#16a34a'; bg = '#f0fdf4'; text = d.toFixed(1) + 'km'; }
+  else if (d < 5) { color = '#B8860B'; bg = '#FFF8E0'; text = d.toFixed(1) + 'km'; }
+  else { color = '#94a3b8'; bg = '#f1f5f9'; text = d.toFixed(0) + 'km'; }
+  return `<span class="vtag" style="background:${bg};color:${color};"><i class="ri-route-line" style="font-size:9px;"></i> ${text}</span>`;
+}
+
+function setLocationDisplay(area) {
+  userArea = area;
+  const el = document.getElementById('nav-loc-text');
+  if (el) el.textContent = area === 'All Hyderabad' ? 'All Hyderabad' : area + ', Hyderabad';
+}
+
+async function reverseGeocode(lat, lng) {
+  try {
+    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
+    const data = await res.json();
+    return data.locality || data.city || data.principalSubdivision || 'Hyderabad';
+  } catch(e) {
+    // Fallback: find nearest known area
+    let closest = HYDERABAD_AREAS[0];
+    let minDist = Infinity;
+    HYDERABAD_AREAS.forEach(a => {
+      const d = getDistance(lat, lng, a.lat, a.lng);
+      if (d < minDist) { minDist = d; closest = a; }
+    });
+    return closest.name;
+  }
+}
+
+async function requestLocation() {
+  const btns = document.getElementById('loc-prompt-btns');
+  const detecting = document.getElementById('loc-detecting');
+  if (btns) btns.style.display = 'none';
+  if (detecting) detecting.classList.add('show');
+
+  if (!navigator.geolocation) {
+    if (detecting) detecting.classList.remove('show');
+    if (btns) btns.style.display = 'flex';
+    toast('Location not supported by your browser');
+    skipLocationPrompt();
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      userLat = pos.coords.latitude;
+      userLng = pos.coords.longitude;
+      const area = await reverseGeocode(userLat, userLng);
+      setLocationDisplay(area);
+      localStorage.setItem('lokalii_lat', userLat);
+      localStorage.setItem('lokalii_lng', userLng);
+      localStorage.setItem('lokalii_area', area);
+      localStorage.setItem('lokalii_loc_set', '1');
+      document.getElementById('loc-prompt-overlay').classList.remove('open');
+      document.getElementById('area-picker-overlay').classList.remove('open');
+      // Reload vendors sorted by distance
+      renderFilters();
+      load();
+      toast('📍 Location set to ' + area, 'success');
+    },
+    (err) => {
+      console.log('Location denied:', err.message);
+      if (detecting) detecting.classList.remove('show');
+      if (btns) btns.style.display = 'flex';
+      document.getElementById('loc-prompt-overlay').classList.remove('open');
+      openAreaPicker();
+      toast('Location denied — choose your area');
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+function skipLocationPrompt() {
+  document.getElementById('loc-prompt-overlay').classList.remove('open');
+  openAreaPicker();
+}
+
+function openAreaPicker() {
+  renderAreaList('');
+  document.getElementById('area-picker-overlay').classList.add('open');
+}
+
+function renderAreaList(filter) {
+  const list = document.getElementById('area-list');
+  const lo = filter.toLowerCase();
+  const filtered = lo ? HYDERABAD_AREAS.filter(a => a.name.toLowerCase().includes(lo) || a.sub.toLowerCase().includes(lo)) : HYDERABAD_AREAS;
+  let html = '';
+  // "All Hyderabad" option at top (only when not filtering)
+  if (!lo) {
+    html += `<div class="area-item ${userArea==='All Hyderabad'?'active':''}" onclick="selectArea('All Hyderabad',17.385,78.4867)" style="border-bottom:1px solid var(--border);margin-bottom:4px;padding-bottom:14px;">
+      <i class="ri-earth-line"></i>
+      <div class="area-item-text">
+        <div>All Hyderabad</div>
+        <div>Show vendors from all areas</div>
+      </div>
+    </div>`;
+  }
+  html += filtered.map(a => {
+    const dist = userLat ? getDistance(userLat, userLng, a.lat, a.lng).toFixed(1) + 'km away' : '';
+    return `<div class="area-item ${userArea===a.name?'active':''}" onclick="selectArea('${a.name}',${a.lat},${a.lng})">
+      <i class="ri-map-pin-2-line"></i>
+      <div class="area-item-text">
+        <div>${a.name}</div>
+        <div>${dist || a.sub}</div>
+      </div>
+    </div>`;
+  }).join('');
+  if (!filtered.length) html = '<div style="text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">No areas found</div>';
+  list.innerHTML = html;
+}
+
+function filterAreas(q) { renderAreaList(q); }
+
+function selectArea(name, lat, lng) {
+  userLat = lat;
+  userLng = lng;
+  userArea = name;
+  setLocationDisplay(name);
+  localStorage.setItem('lokalii_lat', lat);
+  localStorage.setItem('lokalii_lng', lng);
+  localStorage.setItem('lokalii_area', name);
+  localStorage.setItem('lokalii_loc_set', '1');
+  document.getElementById('area-picker-overlay').classList.remove('open');
+  renderFilters();
+  load();
+  toast('📍 Location set to ' + name, 'success');
+}
+
+function initLocation() {
+  const saved = localStorage.getItem('lokalii_loc_set');
+  if (saved) {
+    userLat = parseFloat(localStorage.getItem('lokalii_lat')) || null;
+    userLng = parseFloat(localStorage.getItem('lokalii_lng')) || null;
+    userArea = localStorage.getItem('lokalii_area') || 'Hyderabad';
+    setLocationDisplay(userArea);
+  } else {
+    setLocationDisplay('Hyderabad');
+    setTimeout(() => {
+      document.getElementById('loc-prompt-overlay').classList.add('open');
+    }, 1500);
+  }
+}
+
+initLocation();
+
+
+renderCats();
+renderFilters();
+load().then(() => {
+  // Check for vendor hash in URL (shareable links)
+  const hash = window.location.hash;
+  if (hash.startsWith('#vendor=')) {
+    const vid = hash.replace('#vendor=', '');
+    if (vid) showModal(vid);
+  }
+});
+
+// Handle back button for vendor modals
+window.addEventListener('hashchange', () => {
+  const hash = window.location.hash;
+  if (!hash || !hash.startsWith('#vendor=')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+});

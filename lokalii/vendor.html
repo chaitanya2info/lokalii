@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Vendor — Lokalii</title>
+<meta name="description" id="page-desc" content="Find trusted local services on Lokalii — Hyderabad's local services platform.">
+<meta property="og:title" id="og-title" content="Vendor — Lokalii">
+<meta property="og:description" id="og-desc" content="Find trusted local services on Lokalii.">
+<meta property="og:type" content="website">
+<meta property="og:url" id="og-url" content="">
+<meta property="og:image" content="https://lokalii.in/icon512.png">
+<meta property="og:site_name" content="Lokalii">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon192.png">
+<link rel="canonical" id="canonical-url" href="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --saffron:#F26B1D;--saffron-light:#FFF0E0;--saffron-dark:#c85510;
+  --indigo:#1C2B5E;--indigo-light:#EBF4FF;
+  --mango:#FFAA00;--mango-light:#FFF8E0;
+  --surface:#F5F4F0;--white:#ffffff;--border:#E8E4DE;
+  --text-primary:#1a1a1a;--text-secondary:#64748B;--text-muted:#94a3b8;
+  --green:#16a34a;--green-light:#f0fdf4;--red:#dc2626;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',system-ui,sans-serif;background:var(--surface);color:var(--text-primary);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* NAVBAR */
+.navbar{background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 24px;}
+.nav-inner{max-width:800px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;}
+.logo-name{font-size:22px;font-weight:800;color:var(--indigo);letter-spacing:-.5px;}
+.logo-name em{color:var(--saffron);font-style:normal;}
+.nav-link{font-size:13px;font-weight:600;color:var(--text-secondary);text-decoration:none;display:flex;align-items:center;gap:5px;transition:color .15s;}
+.nav-link:hover{color:var(--indigo);}
+
+/* HERO */
+.vp-hero{position:relative;overflow:hidden;}
+.vp-hero-img{height:200px;display:flex;align-items:center;justify-content:center;position:relative;}
+.vp-hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(28,43,94,.7),transparent 60%);}
+.vp-hero-icon{font-size:64px;position:relative;z-index:1;}
+.vp-hero-badges{position:absolute;top:14px;right:14px;display:flex;gap:6px;z-index:2;}
+.vp-badge{font-size:11px;font-weight:700;padding:5px 12px;border-radius:8px;backdrop-filter:blur(8px);}
+.vp-badge-verified{background:rgba(28,43,94,.85);color:#fff;}
+.vp-badge-featured{background:rgba(255,170,0,.9);color:var(--indigo);}
+
+/* PROFILE HEADER */
+.vp-header{max-width:800px;margin:-40px auto 0;padding:0 24px;position:relative;z-index:5;}
+.vp-header-card{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:0 4px 24px rgba(0,0,0,.06);}
+.vp-name{font-size:24px;font-weight:800;color:var(--indigo);line-height:1.2;margin-bottom:4px;}
+.vp-type{font-size:14px;color:var(--text-secondary);margin-bottom:14px;}
+.vp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.vp-stat{background:var(--surface);border-radius:12px;padding:12px;text-align:center;}
+.vp-stat-val{font-size:18px;font-weight:700;line-height:1;}
+.vp-stat-lbl{font-size:10px;color:var(--text-muted);margin-top:4px;font-weight:500;}
+.vp-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.vp-act{height:44px;border-radius:12px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;border:none;}
+.vp-act-call{background:var(--white);color:var(--indigo);border:1.5px solid var(--border);}
+.vp-act-call:hover{border-color:var(--indigo);background:var(--indigo-light);}
+.vp-act-wa{background:#25D366;color:#fff;}
+.vp-act-wa:hover{background:#1ea855;}
+.vp-act-save{background:var(--white);color:var(--indigo);border:1.5px solid var(--border);}
+.vp-act-save:hover{border-color:var(--saffron);color:var(--saffron);}
+.vp-act-share{background:var(--white);color:var(--indigo);border:1.5px solid var(--border);}
+.vp-act-share:hover{border-color:var(--indigo);background:var(--indigo-light);}
+
+/* MAIN CONTENT */
+.vp-main{max-width:800px;margin:0 auto;padding:20px 24px 60px;}
+.vp-section{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:16px;}
+.vp-sec-title{font-size:14px;font-weight:700;color:var(--indigo);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.vp-sec-title i{color:var(--saffron);font-size:16px;}
+.vp-desc{font-size:14px;color:var(--text-secondary);line-height:1.8;}
+
+/* DETAILS */
+.vp-detail{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.vp-detail:last-child{border-bottom:none;}
+.vp-detail i{color:var(--saffron);font-size:17px;width:22px;margin-top:2px;flex-shrink:0;}
+.vp-detail-lbl{color:var(--text-muted);min-width:90px;font-weight:500;}
+.vp-detail-val{color:var(--text-primary);font-weight:500;flex:1;}
+.vp-detail-val a{color:var(--saffron);text-decoration:none;font-weight:600;}
+.vp-detail-val a:hover{text-decoration:underline;}
+
+/* SERVICES */
+.vp-services{display:flex;flex-wrap:wrap;gap:8px;}
+.vp-svc{background:var(--indigo-light);color:var(--indigo);font-size:12px;font-weight:600;padding:6px 14px;border-radius:8px;}
+
+/* DEALS */
+.vp-deal{background:var(--surface);border-radius:14px;overflow:hidden;margin-bottom:10px;cursor:pointer;transition:transform .15s;}
+.vp-deal:hover{transform:scale(1.01);}
+.vp-deal-img{width:100%;height:140px;object-fit:cover;display:block;}
+.vp-deal-placeholder{height:100px;display:flex;align-items:center;justify-content:center;background:var(--saffron-light);gap:8px;}
+.vp-deal-body{padding:12px 14px;}
+.vp-deal-title{font-size:14px;font-weight:700;color:var(--indigo);margin-bottom:4px;}
+.vp-deal-row{display:flex;align-items:center;justify-content:space-between;}
+.vp-deal-discount{font-size:13px;font-weight:800;color:var(--saffron);}
+.vp-deal-validity{font-size:12px;color:var(--text-muted);}
+
+/* REVIEWS */
+.review-card{background:var(--surface);border-radius:12px;padding:14px;margin-bottom:10px;}
+.review-header{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.review-avatar{width:32px;height:32px;border-radius:50%;background:var(--indigo);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
+.review-meta{flex:1;}
+.review-name{font-size:13px;font-weight:600;color:var(--indigo);}
+.review-date{font-size:11px;color:var(--text-muted);}
+.review-stars{display:flex;gap:2px;}
+.star-filled{color:#FFAA00;font-size:14px;}
+.star-empty{color:#e2e8f0;font-size:14px;}
+.review-text{font-size:13px;color:var(--text-secondary);line-height:1.7;margin-top:6px;}
+.no-reviews{font-size:13px;color:var(--text-muted);text-align:center;padding:20px 0;}
+
+/* WRITE REVIEW */
+.write-review-box{background:var(--white);border:1.5px dashed var(--border);border-radius:12px;padding:14px;margin-bottom:12px;cursor:pointer;transition:border-color .2s;}
+.write-review-box:hover{border-color:var(--saffron);}
+.write-review-prompt{font-size:14px;font-weight:600;color:var(--text-secondary);display:flex;align-items:center;gap:8px;}
+.write-review-prompt i{color:var(--mango);font-size:18px;}
+.star-picker{display:flex;gap:8px;margin:12px 0 10px;}
+.star-pick{font-size:28px;cursor:pointer;color:#e2e8f0;transition:color .15s;}
+.star-pick.on{color:#FFAA00;}
+.review-form{display:none;}
+.review-form.open{display:block;}
+.review-textarea{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--text-primary);resize:none;outline:none;transition:border-color .2s;min-height:80px;}
+.review-textarea:focus{border-color:var(--saffron);}
+.submit-review-btn{width:100%;margin-top:10px;height:44px;background:var(--saffron);color:#fff;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;}
+.submit-review-btn:hover{background:var(--saffron-dark);}
+.submit-review-btn:disabled{background:var(--text-muted);cursor:not-allowed;}
+
+/* SIMILAR */
+.vp-similar{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;}
+.vp-similar::-webkit-scrollbar{display:none;}
+.vp-sim-card{min-width:200px;background:var(--surface);border-radius:14px;padding:14px;cursor:pointer;flex-shrink:0;transition:transform .15s;}
+.vp-sim-card:hover{transform:translateY(-3px);}
+.vp-sim-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:8px;}
+.vp-sim-name{font-size:13px;font-weight:700;color:var(--indigo);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vp-sim-type{font-size:11px;color:var(--text-muted);margin-bottom:6px;}
+.vp-sim-rating{font-size:12px;font-weight:600;color:var(--mango);display:flex;align-items:center;gap:4px;}
+
+/* LOADING */
+.vp-loading{text-align:center;padding:80px 24px;}
+.vp-loading-spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--saffron);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 16px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vp-loading-text{font-size:14px;color:var(--text-secondary);}
+
+/* NOT FOUND */
+.vp-notfound{text-align:center;padding:80px 24px;}
+.vp-notfound-icon{font-size:48px;margin-bottom:16px;}
+.vp-notfound-title{font-size:20px;font-weight:800;color:var(--indigo);margin-bottom:8px;}
+.vp-notfound-sub{font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:24px;}
+.vp-back-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:var(--saffron);color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;font-weight:700;transition:background .15s;}
+.vp-back-btn:hover{background:var(--saffron-dark);}
+
+/* FOOTER */
+.footer{background:var(--indigo);padding:32px 24px 20px;margin-top:0;}
+.footer-inner{max-width:800px;margin:0 auto;text-align:center;}
+.footer-brand{font-size:18px;font-weight:800;color:#fff;margin-bottom:6px;}
+.footer-brand em{color:var(--saffron);font-style:normal;}
+.footer-links{display:flex;justify-content:center;gap:16px;margin-bottom:14px;flex-wrap:wrap;}
+.footer-links a{font-size:12px;color:rgba(255,255,255,.5);text-decoration:none;transition:color .15s;}
+.footer-links a:hover{color:var(--saffron);}
+.footer-copy{font-size:11px;color:rgba(255,255,255,.3);}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease both;}
+
+@media(max-width:600px){
+  .vp-stats{grid-template-columns:repeat(2,1fr);}
+  .vp-actions{grid-template-columns:repeat(2,1fr);}
+  .vp-hero-img{height:160px;}
+  .vp-header{margin-top:-30px;padding:0 16px;}
+  .vp-main{padding:16px 16px 60px;}
+  .vp-name{font-size:20px;}
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <svg width="26" height="26" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#F26B1D"/><path d="M50,76 C40,67 26,57 26,41 A24,24,0,0,1,74,41 C74,57 60,67 50,76Z" fill="white"/><circle cx="50" cy="40" r="13" fill="#F26B1D"/><rect x="45" y="33" width="4.5" height="15" rx="2" fill="white"/><rect x="45" y="43.5" width="12" height="4.5" rx="2" fill="white"/></svg>
+      <span class="logo-name">Lokal<em>ii</em></span>
+    </a>
+    <a href="/" class="nav-link"><i class="ri-arrow-left-line"></i> Back to Lokalii</a>
+  </div>
+</nav>
+
+<!-- LOADING STATE -->
+<div id="vp-loading" class="vp-loading">
+  <div class="vp-loading-spinner"></div>
+  <div class="vp-loading-text">Loading vendor profile...</div>
+</div>
+
+<!-- NOT FOUND STATE -->
+<div id="vp-notfound" style="display:none;" class="vp-notfound">
+  <div class="vp-notfound-icon">🔍</div>
+  <div class="vp-notfound-title">Vendor not found</div>
+  <div class="vp-notfound-sub">This vendor listing doesn't exist or may have been removed.</div>
+  <a href="/" class="vp-back-btn"><i class="ri-home-line"></i> Back to Lokalii</a>
+</div>
+
+<!-- VENDOR PROFILE (hidden until loaded) -->
+<div id="vp-content" style="display:none;">
+  <div class="vp-hero">
+    <div class="vp-hero-img" id="vp-hero-img">
+      <div class="vp-hero-badges" id="vp-badges"></div>
+    </div>
+  </div>
+
+  <div class="vp-header">
+    <div class="vp-header-card fade-in">
+      <h1 class="vp-name" id="vp-name"></h1>
+      <div class="vp-type" id="vp-type"></div>
+      <div class="vp-stats" id="vp-stats"></div>
+      <div class="vp-actions" id="vp-actions"></div>
+    </div>
+  </div>
+
+  <main class="vp-main">
+    <!-- About -->
+    <div class="vp-section fade-in" id="vp-about-section" style="display:none;">
+      <div class="vp-sec-title"><i class="ri-information-line"></i> About</div>
+      <p class="vp-desc" id="vp-about"></p>
+    </div>
+
+    <!-- Details -->
+    <div class="vp-section fade-in">
+      <div class="vp-sec-title"><i class="ri-file-list-3-line"></i> Details</div>
+      <div id="vp-details"></div>
+    </div>
+
+    <!-- Services -->
+    <div class="vp-section fade-in" id="vp-services-section">
+      <div class="vp-sec-title"><i class="ri-tools-line"></i> Services offered</div>
+      <div class="vp-services" id="vp-services"></div>
+    </div>
+
+    <!-- Kids Info -->
+    <div class="vp-section fade-in" id="vp-kids-section" style="display:none;">
+      <div class="vp-sec-title"><i class="ri-group-line" style="color:#C4388A;"></i> Kids activity details</div>
+      <div class="vp-services" id="vp-kids-details"></div>
+    </div>
+
+    <!-- Deals -->
+    <div class="vp-section fade-in" id="vp-deals-section" style="display:none;">
+      <div class="vp-sec-title"><i class="ri-price-tag-3-line"></i> Current offers & deals</div>
+      <div id="vp-deals"></div>
+    </div>
+
+    <!-- Reviews -->
+    <div class="vp-section fade-in">
+      <div class="vp-sec-title"><i class="ri-star-line"></i> Reviews</div>
+      <div class="write-review-box" onclick="toggleReviewForm()">
+        <div class="write-review-prompt"><i class="ri-edit-line"></i> <span id="write-review-label">Write a review</span></div>
+      </div>
+      <div class="review-form" id="review-form">
+        <div class="star-picker" id="star-picker">
+          <span class="star-pick" onclick="setRating(1)">★</span>
+          <span class="star-pick" onclick="setRating(2)">★</span>
+          <span class="star-pick" onclick="setRating(3)">★</span>
+          <span class="star-pick" onclick="setRating(4)">★</span>
+          <span class="star-pick" onclick="setRating(5)">★</span>
+        </div>
+        <textarea class="review-textarea" id="review-text" placeholder="Share your experience..." rows="3"></textarea>
+        <button class="submit-review-btn" id="submit-review-btn" onclick="submitReview()">Submit review</button>
+      </div>
+      <div id="reviews-list"></div>
+    </div>
+
+    <!-- Similar Vendors -->
+    <div class="vp-section fade-in" id="vp-similar-section" style="display:none;">
+      <div class="vp-sec-title"><i class="ri-compass-3-line"></i> Similar nearby</div>
+      <div class="vp-similar" id="vp-similar"></div>
+    </div>
+  </main>
+</div>
+
+<!-- JSON-LD Structured Data (injected dynamically) -->
+<script type="application/ld+json" id="jsonld-script">{}</script>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">Lokal<em>ii</em></div>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/register">List your business</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="mailto:hello@lokalii.in">Contact</a>
+    </div>
+    <div class="footer-copy">© 2026 Lokalii. Made with ❤️ in Hyderabad.</div>
+  </div>
+</footer>
+
+<script>
+const { createClient } = supabase;
+const sb = createClient(
+  'https://mhlogrqigxqkskilrhvh.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1obG9ncnFpZ3hxa3NraWxyaHZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0MjgwOTEsImV4cCI6MjA5MjAwNDA5MX0.kkMOCejjej7bbScQlt_sCq8Vpz6wOmHWh_GFCkCnZSM'
+);
+
+const STYLES = {
+  services:{bg:'#EBF4FF',ic:'#1C6EA4',icon:'ri-tools-line'},
+  food:{bg:'#FFF0E0',ic:'#F26B1D',icon:'ri-bowl-line'},
+  shopping:{bg:'#E8FFE8',ic:'#2D8B3A',icon:'ri-shopping-bag-3-line'},
+  kids:{bg:'#FFF0F5',ic:'#C4388A',icon:'ri-group-line'},
+  movies:{bg:'#F5E8FF',ic:'#7B2D8B',icon:'ri-movie-2-line'},
+  grocery:{bg:'#FFF8E0',ic:'#B8860B',icon:'ri-shopping-cart-2-line'},
+  sports:{bg:'#E0F5FF',ic:'#0B7A8B',icon:'ri-run-line'},
+  events:{bg:'#E8F5EB',ic:'#2D7B5A',icon:'ri-calendar-event-line'},
+};
+const sty = c => STYLES[c] || {bg:'#EBF4FF',ic:'#1C2B5E',icon:'ri-store-line'};
+
+function makeSlug(name, area) {
+  return (name + ' ' + (area || '')).toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-').replace(/-+$/, '');
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function parseTime(str) {
+  if (!str) return null;
+  str = str.trim().toLowerCase();
+  if (str === 'closed') return null;
+  const match = str.match(/^(\d{1,2}):?(\d{2})?\s*(am|pm)?$/i);
+  if (!match) return null;
+  let h = parseInt(match[1]);
+  const m = parseInt(match[2] || '0');
+  const ampm = (match[3] || '').toLowerCase();
+  if (ampm === 'pm' && h < 12) h += 12;
+  if (ampm === 'am' && h === 12) h = 0;
+  return h * 60 + m;
+}
+
+function isVendorOpen(v) {
+  if (!v.working_hours) return true;
+  const wh = typeof v.working_hours === 'object' ? v.working_hours : {};
+  const now = new Date();
+  const day = now.getDay();
+  const currentMin = now.getHours() * 60 + now.getMinutes();
+  let slot = '';
+  if (day === 0) slot = wh.sun || '';
+  else if (day === 6) slot = wh.sat || wh.mon_fri || '';
+  else slot = wh.mon_fri || '';
+  if (!slot) return true;
+  if (slot.toLowerCase() === 'closed') return false;
+  const parts = slot.split(/[–\-—]/);
+  if (parts.length < 2) return true;
+  const open = parseTime(parts[0]);
+  const close = parseTime(parts[1]);
+  if (open === null || close === null) return true;
+  return currentMin >= open && currentMin <= close;
+}
+
+let currentVendor = null;
+let currentUser = null;
+let selectedRating = 0;
+
+// ── AUTH ──
+sb.auth.getSession().then(({ data: { session } }) => {
+  currentUser = session?.user || null;
+  if (currentUser) {
+    document.getElementById('write-review-label').textContent = 'Write a review';
+  }
+});
+sb.auth.onAuthStateChange((event, session) => {
+  currentUser = session?.user || null;
+});
+
+async function signInWithGoogle() {
+  await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.href }
+  });
+}
+
+// ── LOAD VENDOR ──
+async function loadVendor() {
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  const slug = pathParts[pathParts.length - 1];
+  if (!slug) { showNotFound(); return; }
+
+  try {
+    // Try slug column first
+    let { data, error } = await sb.from('vendors').select('*').eq('slug', slug).eq('is_active', true).single();
+
+    // Fallback: load all and match by generated slug
+    if (error || !data) {
+      const { data: all } = await sb.from('vendors').select('*').eq('is_active', true);
+      data = (all || []).find(v => {
+        const vs = v.slug || makeSlug(v.name, v.area);
+        return vs === slug;
+      });
+    }
+
+    if (!data) { showNotFound(); return; }
+    currentVendor = data;
+    renderProfile(data);
+    loadReviews(data.id);
+    loadDeals(data.id);
+    loadSimilar(data);
+  } catch(e) {
+    console.error(e);
+    showNotFound();
+  }
+}
+
+function showNotFound() {
+  document.getElementById('vp-loading').style.display = 'none';
+  document.getElementById('vp-notfound').style.display = 'block';
+}
+
+function renderProfile(v) {
+  const s = sty(v.category);
+  const open = isVendorOpen(v);
+
+  // Update page meta
+  const title = `${v.name} — ${v.sub_category || v.category} in ${v.area} | Lokalii`;
+  const desc = v.description || `Find ${v.name} on Lokalii. ${v.sub_category || v.category} in ${v.area}, Hyderabad. Verified local business.`;
+  const url = `https://lokalii.in/vendor/${v.slug || makeSlug(v.name, v.area)}`;
+
+  document.title = title;
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('page-desc').setAttribute('content', desc);
+  document.getElementById('og-title').setAttribute('content', title);
+  document.getElementById('og-desc').setAttribute('content', desc);
+  document.getElementById('og-url').setAttribute('content', url);
+  document.getElementById('canonical-url').setAttribute('href', url);
+
+  // Hero
+  const heroImg = document.getElementById('vp-hero-img');
+  if (v.image_url) {
+    heroImg.style.background = `url(${v.image_url}) center/cover`;
+  } else {
+    heroImg.style.background = s.bg;
+    heroImg.innerHTML += `<i class="${s.icon} vp-hero-icon" style="color:${s.ic};"></i>`;
+  }
+  document.getElementById('vp-badges').innerHTML = `
+    ${v.is_verified ? '<span class="vp-badge vp-badge-verified"><i class="ri-shield-check-fill"></i> Verified</span>' : ''}
+    ${v.is_featured ? '<span class="vp-badge vp-badge-featured">⭐ Featured</span>' : ''}`;
+
+  // Header
+  document.getElementById('vp-name').textContent = v.name;
+  document.getElementById('vp-type').textContent = `${v.sub_category || v.category} · ${v.area}, Hyderabad${v.experience_years ? ' · ' + v.experience_years + ' yrs experience' : ''}`;
+
+  // Stats
+  document.getElementById('vp-stats').innerHTML = `
+    <div class="vp-stat"><div class="vp-stat-val" style="color:var(--mango);">★ ${v.rating || 'New'}</div><div class="vp-stat-lbl">${v.review_count || 0} reviews</div></div>
+    <div class="vp-stat"><div class="vp-stat-val" style="color:var(--saffron);">${v.area}</div><div class="vp-stat-lbl">Location</div></div>
+    <div class="vp-stat"><div class="vp-stat-val" style="color:${open ? 'var(--green)' : 'var(--red)'};">${open ? 'Open' : 'Closed'}</div><div class="vp-stat-lbl">Right now</div></div>
+    <div class="vp-stat"><div class="vp-stat-val" style="color:var(--indigo);">${v.is_verified ? '✓' : '—'}</div><div class="vp-stat-lbl">${v.is_verified ? 'Verified' : 'Unverified'}</div></div>`;
+
+  // Actions
+  const phone = v.phone_primary || '';
+  const waPhone = (v.phone_whatsapp || v.phone_primary || '').replace(/[^0-9]/g, '');
+  const fullWaPhone = waPhone.startsWith('91') ? waPhone : '91' + waPhone;
+  document.getElementById('vp-actions').innerHTML = `
+    <button class="vp-act vp-act-call" onclick="window.location.href='tel:${phone}'"><i class="ri-phone-line"></i> Call</button>
+    <button class="vp-act vp-act-wa" onclick="window.open('https://wa.me/${fullWaPhone}?text=${encodeURIComponent('Hi ' + v.name + ', I found you on Lokalii and would like to enquire.')}','_blank')"><i class="ri-whatsapp-line"></i> WhatsApp</button>
+    <button class="vp-act vp-act-save" onclick="toast('Sign in to save vendors')"><i class="ri-heart-3-line"></i> Save</button>
+    <button class="vp-act vp-act-share" onclick="shareProfile()"><i class="ri-share-line"></i> Share</button>`;
+
+  // About
+  if (v.description) {
+    document.getElementById('vp-about-section').style.display = 'block';
+    document.getElementById('vp-about').textContent = v.description;
+  }
+
+  // Details
+  const wh = v.working_hours;
+  let hoursHtml = '';
+  if (wh && typeof wh === 'object') {
+    hoursHtml = Object.entries(wh).map(([k, val]) => `${k.replace('_', '-')}: ${val}`).join(' · ');
+  } else if (wh) {
+    hoursHtml = wh;
+  }
+  document.getElementById('vp-details').innerHTML = `
+    <div class="vp-detail"><i class="ri-phone-line"></i><span class="vp-detail-lbl">Phone</span><span class="vp-detail-val"><a href="tel:${phone}">${phone}</a></span></div>
+    ${v.address_line ? `<div class="vp-detail"><i class="ri-map-pin-2-line"></i><span class="vp-detail-lbl">Address</span><span class="vp-detail-val">${escHtml(v.address_line)}, ${escHtml(v.area)}</span></div>` : ''}
+    ${hoursHtml ? `<div class="vp-detail"><i class="ri-time-line"></i><span class="vp-detail-lbl">Hours</span><span class="vp-detail-val">${escHtml(hoursHtml)}</span></div>` : ''}
+    ${v.experience_years ? `<div class="vp-detail"><i class="ri-user-star-line"></i><span class="vp-detail-lbl">Experience</span><span class="vp-detail-val">${v.experience_years} years</span></div>` : ''}
+    ${v.languages ? `<div class="vp-detail"><i class="ri-translate-line"></i><span class="vp-detail-lbl">Languages</span><span class="vp-detail-val">${Array.isArray(v.languages) ? v.languages.join(', ') : v.languages}</span></div>` : ''}
+    ${v.pincode ? `<div class="vp-detail"><i class="ri-mail-line"></i><span class="vp-detail-lbl">Pincode</span><span class="vp-detail-val">${v.pincode}</span></div>` : ''}`;
+
+  // Services
+  const svcs = Array.isArray(v.services) ? v.services : [];
+  document.getElementById('vp-services').innerHTML = svcs.length
+    ? svcs.map(s => `<span class="vp-svc">${escHtml(s)}</span>`).join('')
+    : '<span style="font-size:13px;color:var(--text-muted);">No services listed yet</span>';
+
+  // Kids info
+  if (v.category === 'kids') {
+    let kidsHtml = '';
+    if (v.age_group_min) kidsHtml += `<span class="vp-svc" style="background:#FFF0F5;color:#C4388A;">Ages ${v.age_group_min}–${v.age_group_max || '16'}</span>`;
+    if (v.fee_range) kidsHtml += `<span class="vp-svc" style="background:#FFF8E0;color:#B8860B;">${v.fee_range}</span>`;
+    if (v.batch_timings) kidsHtml += `<span class="vp-svc" style="background:#EBF4FF;color:#1C6EA4;">${v.batch_timings}</span>`;
+    if (v.has_trial_class) kidsHtml += `<span class="vp-svc" style="background:#f0fdf4;color:#16a34a;">Free trial class</span>`;
+    if (v.has_transport) kidsHtml += `<span class="vp-svc" style="background:#E0F5FF;color:#0B7A8B;">Transport available</span>`;
+    if (kidsHtml) {
+      document.getElementById('vp-kids-section').style.display = 'block';
+      document.getElementById('vp-kids-details').innerHTML = kidsHtml;
+    }
+  }
+
+  // JSON-LD Structured Data
+  const jsonld = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": v.name,
+    "description": v.description || `${v.sub_category || v.category} in ${v.area}, Hyderabad`,
+    "url": url,
+    "telephone": phone,
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": v.address_line || '',
+      "addressLocality": v.area,
+      "addressRegion": "Telangana",
+      "addressCountry": "IN",
+      "postalCode": v.pincode || ''
+    },
+    "image": v.image_url || "https://lokalii.in/icon512.png",
+    "priceRange": "₹"
+  };
+  if (v.lat && v.lng) {
+    jsonld.geo = { "@type": "GeoCoordinates", "latitude": v.lat, "longitude": v.lng };
+  }
+  if (v.rating && v.review_count) {
+    jsonld.aggregateRating = {
+      "@type": "AggregateRating",
+      "ratingValue": v.rating,
+      "reviewCount": v.review_count,
+      "bestRating": 5
+    };
+  }
+  document.getElementById('jsonld-script').textContent = JSON.stringify(jsonld);
+
+  // Show content
+  document.getElementById('vp-loading').style.display = 'none';
+  document.getElementById('vp-content').style.display = 'block';
+}
+
+// ── REVIEWS ──
+async function loadReviews(vendorId) {
+  const el = document.getElementById('reviews-list');
+  el.innerHTML = '<div class="no-reviews">Loading reviews...</div>';
+  try {
+    const { data, error } = await sb.from('reviews').select('*').eq('vendor_id', vendorId).order('created_at', { ascending: false }).limit(20);
+    if (error) { el.innerHTML = '<div class="no-reviews">Reviews coming soon</div>'; return; }
+    if (!data || !data.length) { el.innerHTML = '<div class="no-reviews">No reviews yet — be the first!</div>'; return; }
+    el.innerHTML = data.map(r => {
+      const stars = Array.from({length:5},(_,i) => `<span class="${i < r.rating ? 'star-filled' : 'star-empty'}">★</span>`).join('');
+      const name = escHtml(r.user_name || 'User');
+      const initials = name.charAt(0).toUpperCase();
+      const date = new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+      return `<div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar">${r.user_avatar ? `<img src="${escHtml(r.user_avatar)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" onerror="this.style.display='none';this.parentNode.textContent='${initials}'">` : initials}</div>
+          <div class="review-meta"><div class="review-name">${name}</div><div class="review-date">${date}</div></div>
+          <div class="review-stars">${stars}</div>
+        </div>
+        ${r.comment ? `<div class="review-text">${escHtml(r.comment)}</div>` : ''}
+      </div>`;
+    }).join('');
+  } catch(e) { el.innerHTML = '<div class="no-reviews">Could not load reviews</div>'; }
+}
+
+function toggleReviewForm() {
+  if (!currentUser) { signInWithGoogle(); return; }
+  document.getElementById('review-form').classList.toggle('open');
+}
+
+function setRating(r) {
+  selectedRating = r;
+  document.querySelectorAll('.star-pick').forEach((s,i) => s.classList.toggle('on', i < r));
+}
+
+async function submitReview() {
+  if (!currentUser) { signInWithGoogle(); return; }
+  if (!selectedRating) { toast('Please select a star rating'); return; }
+  if (!currentVendor) return;
+  const btn = document.getElementById('submit-review-btn');
+  btn.disabled = true; btn.textContent = 'Submitting...';
+  try {
+    const { error } = await sb.from('reviews').insert([{
+      vendor_id: currentVendor.id, user_id: currentUser.id,
+      user_name: currentUser.user_metadata?.full_name || currentUser.email?.split('@')[0] || 'User',
+      user_avatar: currentUser.user_metadata?.avatar_url || null,
+      rating: selectedRating, comment: document.getElementById('review-text').value.trim() || null,
+    }]);
+    if (error) throw error;
+    const { data: reviews } = await sb.from('reviews').select('rating').eq('vendor_id', currentVendor.id);
+    if (reviews?.length) {
+      const avg = (reviews.reduce((a,b) => a + b.rating, 0) / reviews.length).toFixed(1);
+      await sb.from('vendors').update({ rating: avg, review_count: reviews.length }).eq('id', currentVendor.id);
+    }
+    document.getElementById('review-text').value = '';
+    selectedRating = 0;
+    document.querySelectorAll('.star-pick').forEach(s => s.classList.remove('on'));
+    document.getElementById('review-form').classList.remove('open');
+    await loadReviews(currentVendor.id);
+    toast('Review submitted!', 'success');
+  } catch(e) {
+    toast(e.code === '23505' ? 'You already reviewed this vendor' : 'Submit failed');
+  }
+  btn.disabled = false; btn.textContent = 'Submit review';
+}
+
+// ── DEALS ──
+async function loadDeals(vendorId) {
+  try {
+    const { data } = await sb.from('deals').select('*').eq('vendor_id', vendorId).eq('is_active', true)
+      .gte('valid_until', new Date().toISOString().split('T')[0]).order('created_at', { ascending: false });
+    if (!data || !data.length) return;
+    document.getElementById('vp-deals-section').style.display = 'block';
+    document.getElementById('vp-deals').innerHTML = data.map(d => {
+      const validUntil = d.valid_until ? new Date(d.valid_until).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '';
+      return `<div class="vp-deal">
+        ${d.image_url ? `<img class="vp-deal-img" src="${d.image_url}" alt="${escHtml(d.title)}" loading="lazy">` : `<div class="vp-deal-placeholder"><i class="ri-price-tag-3-line" style="font-size:28px;color:var(--mango);"></i><span style="font-size:16px;font-weight:800;color:var(--indigo);">${escHtml(d.discount_text || 'Offer')}</span></div>`}
+        <div class="vp-deal-body">
+          <div class="vp-deal-title">${escHtml(d.title)}</div>
+          ${d.description ? `<p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin:4px 0 8px;">${escHtml(d.description)}</p>` : ''}
+          <div class="vp-deal-row">
+            <span class="vp-deal-discount">${escHtml(d.discount_text || '')}</span>
+            ${validUntil ? `<span class="vp-deal-validity">Valid till ${validUntil}</span>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) { /* deals table may not exist */ }
+}
+
+// ── SIMILAR VENDORS ──
+async function loadSimilar(v) {
+  try {
+    const { data } = await sb.from('vendors').select('*').eq('is_active', true).eq('category', v.category).neq('id', v.id).limit(6);
+    if (!data || !data.length) return;
+    document.getElementById('vp-similar-section').style.display = 'block';
+    document.getElementById('vp-similar').innerHTML = data.map(sv => {
+      const ss = sty(sv.category);
+      const slug = sv.slug || makeSlug(sv.name, sv.area);
+      return `<a href="/vendor/${slug}" class="vp-sim-card" style="text-decoration:none;">
+        <div class="vp-sim-icon" style="background:${ss.bg};"><i class="${ss.icon}" style="color:${ss.ic};"></i></div>
+        <div class="vp-sim-name">${escHtml(sv.name)}</div>
+        <div class="vp-sim-type">${escHtml(sv.sub_category || sv.category)} · ${escHtml(sv.area)}</div>
+        <div class="vp-sim-rating"><i class="ri-star-fill"></i> ${sv.rating || 'New'}</div>
+      </a>`;
+    }).join('');
+  } catch(e) {}
+}
+
+// ── SHARE ──
+function shareProfile() {
+  if (!currentVendor) return;
+  const url = window.location.href;
+  if (navigator.share) {
+    navigator.share({ title: currentVendor.name + ' on Lokalii', url }).catch(() => {});
+    return;
+  }
+  navigator.clipboard.writeText(url).then(() => toast('Link copied!', 'success')).catch(() => toast('Could not copy'));
+}
+
+// ── TOAST ──
+function toast(msg, type='') {
+  let t = document.getElementById('toast-msg');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast-msg';
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:11px 18px;border-radius:12px;font-family:Outfit,sans-serif;font-size:13px;font-weight:600;color:#fff;z-index:9999;transition:all .3s;transform:translateY(60px);opacity:0;pointer-events:none;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.background = type === 'success' ? '#16a34a' : '#1C2B5E';
+  t.style.transform = 'translateY(0)'; t.style.opacity = '1';
+  setTimeout(() => { t.style.transform='translateY(60px)'; t.style.opacity='0'; }, 2500);
+}
+
+// ── INIT ──
+loadVendor();
+</script>
+</body>
+</html>

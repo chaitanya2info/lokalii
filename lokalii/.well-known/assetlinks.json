@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "in.lokalii.app",
+    "sha256_cert_fingerprints": ["EA:C4:B6:F3:61:3E:5B:5F:4F:DA:27:1B:EA:E8:75:F5:FF:12:86:8E:95:7D:63:B2:E3:0A:7A:0C:05:05:0A:7F"]
+  }
+}]

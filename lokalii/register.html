@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List Your Business — Lokalii</title>
+<meta name="description" content="List your business on Lokalii for free. Reach thousands of customers in Hyderabad. No commission. No hidden fees.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --saffron:#F26B1D;--saffron-light:#FFF0E0;--saffron-dark:#c85510;
+  --indigo:#1C2B5E;--indigo-light:#EBF4FF;
+  --mango:#FFAA00;
+  --surface:#F5F4F0;--white:#fff;--border:#E8E4DE;
+  --text-primary:#1a1a1a;--text-secondary:#64748B;--text-muted:#94a3b8;
+  --green:#16a34a;--green-light:#f0fdf4;
+  --red:#dc2626;--red-light:#fef2f2;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',system-ui,sans-serif;background:var(--surface);color:var(--text-primary);min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* ── NAVBAR ── */
+.navbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;position:sticky;top:0;z-index:100;}
+.nav-inner{max-width:960px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;}
+.logo-name{font-size:22px;font-weight:800;color:var(--indigo);letter-spacing:-.5px;}
+.logo-name em{color:var(--saffron);font-style:normal;}
+.nav-link{font-size:13px;font-weight:600;color:var(--text-secondary);text-decoration:none;display:flex;align-items:center;gap:5px;}
+.nav-link:hover{color:var(--indigo);}
+
+/* ── HERO ── */
+.hero{background:var(--indigo);padding:48px 24px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px;}
+.hero-inner{max-width:960px;margin:0 auto;position:relative;z-index:1;display:flex;align-items:center;gap:48px;}
+.hero-text{flex:1;}
+.hero-text h1{font-size:clamp(28px,4vw,46px);font-weight:800;color:#fff;line-height:1.1;letter-spacing:-.5px;margin-bottom:12px;}
+.hero-text h1 span{color:var(--saffron);}
+.hero-text p{font-size:15px;color:rgba(255,255,255,.65);line-height:1.7;max-width:440px;}
+.hero-perks{display:flex;flex-direction:column;gap:10px;flex-shrink:0;}
+.perk{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 16px;min-width:220px;}
+.perk i{font-size:20px;color:var(--mango);flex-shrink:0;}
+.perk-text{font-size:12px;font-weight:600;color:#fff;}
+.perk-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;}
+
+/* ── STEPS BANNER ── */
+.steps-banner{background:var(--white);border-bottom:1px solid var(--border);padding:16px 24px;}
+.steps-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:0;}
+.step-item{display:flex;align-items:center;gap:8px;}
+.step-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;transition:all .3s;}
+.step-circle.done{background:var(--green);color:#fff;}
+.step-circle.active{background:var(--saffron);color:#fff;}
+.step-circle.pending{background:var(--surface);color:var(--text-muted);border:2px solid var(--border);}
+.step-label{font-size:12px;font-weight:600;color:var(--text-secondary);white-space:nowrap;}
+.step-label.active{color:var(--saffron);}
+.step-label.done{color:var(--green);}
+.step-sep{width:40px;height:2px;background:var(--border);margin:0 8px;flex-shrink:0;}
+.step-sep.done{background:var(--green);}
+
+/* ── MAIN ── */
+.main{max-width:960px;margin:0 auto;padding:32px 24px 60px;}
+
+/* ── FORM CARD ── */
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:16px;}
+.form-card-hdr{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.form-card-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.form-card-title{font-size:15px;font-weight:700;color:var(--indigo);}
+.form-card-sub{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+.form-card-body{padding:22px 24px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-grid.three{grid-template-columns:1fr 1fr 1fr;}
+.form-grid.full{grid-template-columns:1fr;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11px;font-weight:700;color:var(--text-secondary);letter-spacing:.04em;text-transform:uppercase;}
+.req{color:var(--red);}
+.field input,.field select,.field textarea{border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--text-primary);background:var(--white);outline:none;transition:border-color .2s,background .2s;width:100%;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--saffron);background:var(--white);}
+.field input.error,.field select.error{border-color:var(--red);background:var(--red-light);}
+.field input::placeholder{color:var(--text-muted);}
+.field textarea{resize:vertical;min-height:80px;}
+.field-hint{font-size:11px;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:4px;}
+.field-hint i{font-size:12px;}
+.field-error{font-size:11px;color:var(--red);margin-top:3px;display:none;}
+.field-error.show{display:block;}
+
+/* ── TAG INPUT ── */
+.tag-input-wrap{border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:46px;background:var(--white);cursor:text;transition:border-color .2s;}
+.tag-input-wrap:focus-within{border-color:var(--saffron);}
+.stag{background:var(--indigo-light);color:var(--indigo);font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;display:flex;align-items:center;gap:5px;}
+.stag-x{cursor:pointer;font-size:14px;line-height:1;color:var(--text-secondary);}
+.stag-x:hover{color:var(--red);}
+.tag-type-input{border:none;outline:none;font-family:'Outfit',sans-serif;font-size:13px;color:var(--text-primary);background:transparent;min-width:120px;flex:1;}
+.tag-suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.tag-sug{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text-secondary);cursor:pointer;transition:all .15s;}
+.tag-sug:hover{border-color:var(--saffron);color:var(--saffron);background:var(--saffron-light);}
+
+/* ── HOURS ── */
+.hours-grid{display:grid;grid-template-columns:80px 1fr 1fr 60px;gap:8px;align-items:center;}
+.hours-grid .day-lbl{font-size:12px;font-weight:600;color:var(--text-secondary);}
+.hours-grid input{height:38px;border:1.5px solid var(--border);border-radius:8px;padding:0 10px;font-family:'Outfit',sans-serif;font-size:12px;color:var(--text-primary);background:var(--white);outline:none;}
+.hours-grid input:focus{border-color:var(--saffron);}
+.closed-toggle{display:flex;align-items:center;gap:5px;cursor:pointer;}
+.closed-toggle input{display:none;}
+.closed-toggle span{font-size:11px;color:var(--text-muted);}
+
+/* ── SUBMIT AREA ── */
+.submit-area{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+.submit-text h3{font-size:15px;font-weight:700;color:var(--indigo);margin-bottom:4px;}
+.submit-text p{font-size:12px;color:var(--text-secondary);line-height:1.6;}
+.submit-btn{background:var(--saffron);color:#fff;border:none;padding:14px 32px;border-radius:12px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:background .15s;flex-shrink:0;}
+.submit-btn:hover{background:var(--saffron-dark);}
+.submit-btn:disabled{background:var(--text-muted);cursor:not-allowed;}
+
+/* ── SUCCESS PAGE ── */
+.success-page{display:none;text-align:center;padding:64px 24px;background:var(--white);border:1px solid var(--border);border-radius:18px;}
+.success-icon{width:80px;height:80px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+.success-icon i{font-size:40px;color:var(--green);}
+.success-title{font-size:26px;font-weight:800;color:var(--indigo);margin-bottom:10px;}
+.success-sub{font-size:15px;color:var(--text-secondary);line-height:1.7;max-width:440px;margin:0 auto 28px;}
+.success-steps{display:flex;flex-direction:column;gap:10px;max-width:400px;margin:0 auto 28px;text-align:left;}
+.ss{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border-radius:12px;padding:12px 14px;}
+.ss-num{width:22px;height:22px;border-radius:50%;background:var(--indigo);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.ss-text{font-size:13px;color:var(--text-primary);line-height:1.5;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:var(--saffron);color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;font-weight:700;transition:background .15s;}
+.back-btn:hover{background:var(--saffron-dark);}
+
+/* ── VALIDATION BAR ── */
+.val-bar{background:var(--red-light);border:1px solid #fecaca;border-radius:10px;padding:12px 16px;font-size:13px;color:var(--red);display:none;align-items:center;gap:8px;margin-bottom:16px;}
+.val-bar.show{display:flex;}
+
+/* ── PHONE VERIFY ── */
+.phone-row{display:flex;gap:8px;}
+.phone-row input{flex:1;}
+.verify-btn{height:46px;padding:0 16px;background:var(--indigo-light);border:1.5px solid var(--border);border-radius:10px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;color:var(--indigo);cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0;}
+.verify-btn:hover{background:var(--indigo);color:#fff;border-color:var(--indigo);}
+.verified-badge{display:none;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--green);background:var(--green-light);border:1px solid #bbf7d0;border-radius:8px;padding:4px 10px;}
+.verified-badge.show{display:flex;}
+
+/* ── LOGIN SCREEN ── */
+.login-screen{position:fixed;inset:0;background:var(--indigo);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;}
+.login-screen.hidden{display:none;}
+.login-card{background:#fff;border-radius:24px;padding:44px 36px;max-width:400px;width:100%;text-align:center;box-shadow:0 32px 80px rgba(0,0,0,.3);}
+.lc-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:24px;}
+.lc-logo-name{font-size:24px;font-weight:800;color:var(--indigo);letter-spacing:-.5px;}
+.lc-logo-name em{color:var(--saffron);font-style:normal;}
+.lc-title{font-size:20px;font-weight:800;color:var(--indigo);margin-bottom:8px;}
+.lc-sub{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:28px;}
+.lc-perks{display:flex;flex-direction:column;gap:8px;margin-bottom:28px;text-align:left;}
+.lc-perk{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-secondary);font-weight:500;}
+.lc-perk i{font-size:18px;color:var(--saffron);flex-shrink:0;}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 20px;border:2px solid var(--border);border-radius:14px;background:#fff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;color:var(--text-primary);cursor:pointer;transition:all .2s;}
+.google-btn:hover{border-color:var(--indigo);background:var(--indigo-light);}
+.lc-note{font-size:11px;color:var(--text-muted);margin-top:14px;line-height:1.6;}
+
+/* ── USER BAR ── */
+.user-bar{background:var(--green-light);border:1px solid var(--green-border);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.user-bar img{width:32px;height:32px;border-radius:50%;object-fit:cover;}
+.user-bar-info{flex:1;}
+.user-bar-name{font-size:13px;font-weight:700;color:var(--indigo);}
+.user-bar-email{font-size:11px;color:var(--text-secondary);}
+.user-bar-badge{font-size:11px;font-weight:700;background:var(--green);color:#fff;padding:3px 8px;border-radius:6px;}
+
+/* ── IMAGE UPLOAD ── */
+.img-upload-zone{border:2px dashed var(--border);border-radius:14px;padding:24px 20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface);position:relative;}
+.img-upload-zone:hover,.img-upload-zone.dragover{border-color:var(--saffron);background:var(--saffron-light);}
+.img-upload-zone i{font-size:32px;color:var(--text-muted);display:block;margin-bottom:8px;}
+.img-upload-zone .uz-title{font-size:14px;font-weight:700;color:var(--text-primary);margin-bottom:4px;}
+.img-upload-zone .uz-sub{font-size:12px;color:var(--text-secondary);}
+.img-upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.img-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+.img-thumb{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--surface);border:1.5px solid var(--border);}
+.img-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.img-overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;}
+.img-thumb:hover .img-overlay{opacity:1;}
+.img-del-btn{width:34px;height:34px;border-radius:8px;background:rgba(220,38,38,.9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;}
+.img-uploading{position:absolute;inset:0;background:rgba(255,255,255,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+.up-spinner{width:22px;height:22px;border:3px solid var(--border);border-top-color:var(--saffron);border-radius:50%;animation:spin 0.7s linear infinite;}
+.img-count-bar{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--text-secondary);font-weight:600;}
+.img-count-dots{display:flex;gap:5px;}
+.img-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--border);background:#fff;transition:all .2s;}
+.img-dot.filled{background:var(--saffron);border-color:var(--saffron);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .hero-inner{flex-direction:column;gap:24px;}
+  .hero-perks{flex-direction:row;flex-wrap:wrap;}
+  .perk{min-width:calc(50% - 5px);}
+  .form-grid{grid-template-columns:1fr;}
+  .form-grid.three{grid-template-columns:1fr;}
+  .steps-inner{gap:4px;}
+  .step-sep{width:20px;}
+  .step-label{display:none;}
+  .submit-area{flex-direction:column;text-align:center;}
+  .hours-grid{grid-template-columns:70px 1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN SCREEN ── -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="lc-logo">
+      <svg width="32" height="32" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#F26B1D"/><path d="M50,76 C40,67 26,57 26,41 A24,24,0,0,1,74,41 C74,57 60,67 50,76Z" fill="white"/><circle cx="50" cy="40" r="13" fill="#F26B1D"/><rect x="45" y="33" width="4.5" height="15" rx="2" fill="white"/><rect x="45" y="43.5" width="12" height="4.5" rx="2" fill="white"/></svg>
+      <span class="lc-logo-name">Lokal<em>ii</em></span>
+    </div>
+    <div class="lc-title">List your business for free</div>
+    <div class="lc-sub">Sign in with Google to get started. Takes just 10 seconds.</div>
+    <div class="lc-perks">
+      <div class="lc-perk"><i class="ri-price-tag-3-line"></i> 100% free — no listing fee ever</div>
+      <div class="lc-perk"><i class="ri-user-search-line"></i> Get discovered by customers nearby</div>
+      <div class="lc-perk"><i class="ri-shield-check-line"></i> Verified badge builds trust fast</div>
+      <div class="lc-perk"><i class="ri-image-edit-line"></i> Manage your photos anytime</div>
+    </div>
+    <button class="google-btn" onclick="signInGoogle()">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.5 2.6 13.5l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.4 5.8C43.5 37.2 46.5 31.3 46.5 24.5z"/><path fill="#FBBC05" d="M10.4 28.4c-.6-1.7-.9-3.5-.9-5.4s.3-3.7.9-5.4L2.6 11.5C.9 15 0 18.9 0 23s.9 8 2.6 11.5l7.8-6.1z"/><path fill="#34A853" d="M24 46c6.2 0 11.4-2 15.2-5.5l-7.4-5.8c-2 1.4-4.6 2.2-7.8 2.2-6.3 0-11.7-3.7-13.6-9.1l-7.8 6.1C6.6 41.5 14.6 46 24 46z"/></svg>
+      Continue with Google
+    </button>
+    <div class="lc-note">By signing in you agree to Lokalii's terms of service. Your Google name and email will be used to identify your listing.</div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <svg width="26" height="26" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#F26B1D"/>
+        <path d="M50,76 C40,67 26,57 26,41 A24,24,0,0,1,74,41 C74,57 60,67 50,76Z" fill="white"/>
+        <circle cx="50" cy="40" r="13" fill="#F26B1D"/>
+        <rect x="45" y="33" width="4.5" height="15" rx="2" fill="white"/>
+        <rect x="45" y="43.5" width="12" height="4.5" rx="2" fill="white"/>
+      </svg>
+      <span class="logo-name">Lokal<em>ii</em></span>
+    </a>
+    <a href="/" class="nav-link"><i class="ri-arrow-left-line"></i> Back to app</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <h1>List your business<br><span>on Lokalii — Free</span></h1>
+      <p>Reach thousands of customers in your locality. Get discovered by people searching for your services right now in Hyderabad.</p>
+    </div>
+    <div class="hero-perks">
+      <div class="perk">
+        <i class="ri-price-tag-3-line"></i>
+        <div><div class="perk-text">100% Free</div><div class="perk-sub">No listing fee ever</div></div>
+      </div>
+      <div class="perk">
+        <i class="ri-user-search-line"></i>
+        <div><div class="perk-text">More customers</div><div class="perk-sub">People find you nearby</div></div>
+      </div>
+      <div class="perk">
+        <i class="ri-shield-check-line"></i>
+        <div><div class="perk-text">Verified badge</div><div class="perk-sub">Build trust fast</div></div>
+      </div>
+      <div class="perk">
+        <i class="ri-time-line"></i>
+        <div><div class="perk-text">Live in 24 hrs</div><div class="perk-sub">After quick review</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<div class="steps-banner">
+  <div class="steps-inner">
+    <div class="step-item">
+      <div class="step-circle active" id="sc1">1</div>
+      <span class="step-label active" id="sl1">Business details</span>
+    </div>
+    <div class="step-sep" id="sep1"></div>
+    <div class="step-item">
+      <div class="step-circle pending" id="sc2">2</div>
+      <span class="step-label" id="sl2">Location</span>
+    </div>
+    <div class="step-sep" id="sep2"></div>
+    <div class="step-item">
+      <div class="step-circle pending" id="sc3">3</div>
+      <span class="step-label" id="sl3">Services & hours</span>
+    </div>
+    <div class="step-sep" id="sep3"></div>
+    <div class="step-item">
+      <div class="step-circle pending" id="sc4">4</div>
+      <span class="step-label" id="sl4">Submit</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main" id="main-form">
+
+  <div class="val-bar" id="val-bar"><i class="ri-error-warning-line"></i><span id="val-msg">Please fix the errors above.</span></div>
+
+  <!-- USER BAR -->
+  <div class="user-bar" id="user-bar" style="display:none;">
+    <img id="user-avatar" src="" alt="">
+    <div class="user-bar-info">
+      <div class="user-bar-name" id="user-name">—</div>
+      <div class="user-bar-email" id="user-email">—</div>
+    </div>
+    <span class="user-bar-badge">✓ Signed in</span>
+  </div>
+
+  <!-- Section 1: Business Details -->
+  <div class="form-card" id="card1">
+    <div class="form-card-hdr">
+      <div class="form-card-icon" style="background:#EBF4FF;"><i class="ri-store-2-line" style="color:#1C2B5E;font-size:18px;"></i></div>
+      <div>
+        <div class="form-card-title">Business details</div>
+        <div class="form-card-sub">Tell us about your business — what you do and how to reach you</div>
+      </div>
+    </div>
+    <div class="form-card-body">
+      <div class="form-grid" style="margin-bottom:16px;">
+        <div class="field">
+          <label>Business / person name <span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="e.g. Rajan Plumbing Works" oninput="clearErr(this)">
+          <div class="field-error" id="err-name">Please enter your business name</div>
+        </div>
+        <div class="field">
+          <label>Category <span class="req">*</span></label>
+          <select id="f-category" onchange="updateServiceSuggestions();clearErr(this)">
+            <option value="">Select what you do</option>
+            <option value="services">Home Services (Plumber, Electrician, etc.)</option>
+            <option value="food">Food & Restaurant</option>
+            <option value="shopping">Shopping & Retail</option>
+            <option value="grocery">Grocery & Supermarket</option>
+            <option value="movies">Movies & Entertainment</option>
+            <option value="sports">Sports & Fitness</option>
+            <option value="events">Events & Celebrations</option>
+          </select>
+          <div class="field-error" id="err-category">Please select a category</div>
+        </div>
+        <div class="field">
+          <label>Specific role / type</label>
+          <input type="text" id="f-subcategory" placeholder="e.g. Plumber, Electrician, Biryani Restaurant">
+          <div class="field-hint"><i class="ri-information-line"></i> This appears as a tag under your business name</div>
+        </div>
+        <div class="field">
+          <label>Years in business</label>
+          <input type="number" id="f-exp" placeholder="e.g. 8" min="0" max="60">
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:16px;">
+        <div class="field">
+          <label>Primary phone number <span class="req">*</span></label>
+          <div class="phone-row">
+            <input type="tel" id="f-phone" placeholder="+91 98400 00000" oninput="clearErr(this);resetVerify()">
+            <button class="verify-btn" id="verify-btn" onclick="simulateVerify()">Verify</button>
+          </div>
+          <div class="verified-badge" id="verified-badge"><i class="ri-checkbox-circle-fill"></i> Number verified</div>
+          <div class="field-error" id="err-phone">Please enter a valid phone number</div>
+        </div>
+        <div class="field">
+          <label>WhatsApp number</label>
+          <input type="tel" id="f-whatsapp" placeholder="Same as primary? Leave blank">
+          <div class="field-hint"><i class="ri-whatsapp-line"></i> Customers can message you directly</div>
+        </div>
+      </div>
+      <div class="field form-grid full">
+        <label>Brief description of your business</label>
+        <textarea id="f-desc" placeholder="e.g. We provide quality plumbing services in Kukatpally and nearby areas. Available 7 days a week." rows="3"></textarea>
+        <div class="field-hint"><i class="ri-information-line"></i> This appears on your profile page. Keep it short and clear.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Location -->
+  <div class="form-card" id="card2">
+    <div class="form-card-hdr">
+      <div class="form-card-icon" style="background:#FFF0E0;"><i class="ri-map-pin-2-line" style="color:#F26B1D;font-size:18px;"></i></div>
+      <div>
+        <div class="form-card-title">Location</div>
+        <div class="form-card-sub">Help customers find you easily</div>
+      </div>
+    </div>
+    <div class="form-card-body">
+      <div class="form-grid full" style="margin-bottom:16px;">
+        <div class="field">
+          <label>Street address</label>
+          <input type="text" id="f-address" placeholder="e.g. Plot 45, 3rd Cross Road, KPHB Colony">
+        </div>
+      </div>
+      <div class="form-grid three" style="margin-bottom:16px;">
+        <div class="field">
+          <label>Area / locality <span class="req">*</span></label>
+          <input type="text" id="f-area" placeholder="Kukatpally" oninput="clearErr(this)">
+          <div class="field-error" id="err-area">Please enter your area</div>
+        </div>
+        <div class="field">
+          <label>City</label>
+          <input type="text" id="f-city" value="Hyderabad" readonly style="background:var(--surface);color:var(--text-secondary);">
+        </div>
+        <div class="field">
+          <label>Pincode</label>
+          <input type="text" id="f-pincode" placeholder="500072" maxlength="6">
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:0;">
+        <div class="field">
+          <label>Latitude</label>
+          <input type="text" id="f-lat" placeholder="17.494116">
+          <div class="field-hint"><i class="ri-map-pin-line"></i> Right-click your address on Google Maps → copy first number</div>
+        </div>
+        <div class="field">
+          <label>Longitude</label>
+          <input type="text" id="f-lng" placeholder="78.381676">
+          <div class="field-hint"><i class="ri-map-pin-line"></i> Right-click your address on Google Maps → copy second number</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Services & Hours -->
+  <div class="form-card" id="card3">
+    <div class="form-card-hdr">
+      <div class="form-card-icon" style="background:#f0fdf4;"><i class="ri-tools-line" style="color:#16a34a;font-size:18px;"></i></div>
+      <div>
+        <div class="form-card-title">Services & working hours</div>
+        <div class="form-card-sub">What exactly do you offer and when are you available?</div>
+      </div>
+    </div>
+    <div class="form-card-body">
+      <div class="field" style="margin-bottom:20px;">
+        <label>Services you offer (type and press Enter)</label>
+        <div class="tag-input-wrap" id="tags-wrap" onclick="document.getElementById('tag-input').focus()">
+          <input class="tag-type-input" id="tag-input" placeholder="e.g. Pipe repair, Tap fitting..." onkeydown="handleTag(event)">
+        </div>
+        <div class="tag-suggestions" id="tag-sug"></div>
+        <div class="field-hint"><i class="ri-lightbulb-line"></i> Add each service separately. Customers can search and filter by these.</div>
+      </div>
+
+      <div class="field">
+        <label>Working hours</label>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <div class="hours-grid">
+            <span class="day-lbl">Mon – Fri</span>
+            <input type="text" id="h-wkday-open" placeholder="9:00 AM" value="9:00 AM">
+            <input type="text" id="h-wkday-close" placeholder="7:00 PM" value="7:00 PM">
+          </div>
+          <div class="hours-grid">
+            <span class="day-lbl">Saturday</span>
+            <input type="text" id="h-sat-open" placeholder="9:00 AM" value="9:00 AM">
+            <input type="text" id="h-sat-close" placeholder="5:00 PM" value="5:00 PM">
+          </div>
+          <div class="hours-grid">
+            <span class="day-lbl">Sunday</span>
+            <input type="text" id="h-sun-open" placeholder="Closed">
+            <input type="text" id="h-sun-close" placeholder="Closed">
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:16px;">
+        <label>Languages you speak</label>
+        <input type="text" id="f-languages" placeholder="e.g. Telugu, Hindi, English" value="Telugu, Hindi">
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3b: Photos -->
+  <div class="form-card" id="card3b">
+    <div class="form-card-hdr">
+      <div class="form-card-icon" style="background:#f5f3ff;"><i class="ri-image-line" style="color:#7c3aed;font-size:18px;"></i></div>
+      <div>
+        <div class="form-card-title">Business photos</div>
+        <div class="form-card-sub">Add up to 3 photos — storefront, menu, work samples etc.</div>
+      </div>
+    </div>
+    <div class="form-card-body">
+      <div class="img-upload-zone" id="reg-upload-zone">
+        <input type="file" id="reg-img-input" accept="image/*" multiple onchange="handleRegImgSelect(event)">
+        <i class="ri-image-add-line"></i>
+        <div class="uz-title">Tap to add photos</div>
+        <div class="uz-sub">JPG, PNG or WEBP — max 5MB each</div>
+      </div>
+      <div class="img-grid" id="reg-img-grid"></div>
+      <div class="img-count-bar" id="reg-img-countbar" style="display:none;">
+        <span id="reg-img-count-text">0 / 3 photos added</span>
+        <div class="img-count-dots">
+          <div class="img-dot" id="dot-0"></div>
+          <div class="img-dot" id="dot-1"></div>
+          <div class="img-dot" id="dot-2"></div>
+        </div>
+      </div>
+      <div class="field-hint" style="margin-top:8px;"><i class="ri-information-line"></i> You can always add or change photos later from your profile.</div>
+    </div>
+  </div>
+
+  <!-- Section 4: Terms & Submit -->
+  <div class="form-card" id="card4">
+    <div class="form-card-hdr">
+      <div class="form-card-icon" style="background:#FFF8E0;"><i class="ri-file-list-3-line" style="color:#B8860B;font-size:18px;"></i></div>
+      <div>
+        <div class="form-card-title">Almost done!</div>
+        <div class="form-card-sub">Review and confirm your listing details</div>
+      </div>
+    </div>
+    <div class="form-card-body">
+      <div id="review-summary" style="background:var(--surface);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:var(--text-secondary);line-height:1.8;">
+        Fill in the form above to see your listing summary here.
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+        <input type="checkbox" id="f-terms" style="margin-top:3px;width:16px;height:16px;cursor:pointer;accent-color:var(--saffron);">
+        <span style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+          I confirm that the information provided is accurate. I agree to Lokalii's terms of service. My listing will be reviewed within 24 hours before going live.
+        </span>
+      </label>
+      <div class="field-error" id="err-terms" style="margin-top:6px;">Please accept the terms to continue</div>
+    </div>
+  </div>
+
+  <div class="submit-area">
+    <div class="submit-text">
+      <h3>Ready to go live?</h3>
+      <p>Your listing will be reviewed by the Lokalii team within 24 hours and then go live on the app.</p>
+    </div>
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()">
+      <i class="ri-send-plane-fill"></i> Submit my listing
+    </button>
+  </div>
+
+</main>
+
+<!-- SUCCESS PAGE -->
+<main class="main" id="success-page" style="display:none;">
+  <div class="success-page" style="display:block;">
+    <div class="success-icon"><i class="ri-checkbox-circle-fill"></i></div>
+    <div class="success-title">You're submitted!</div>
+    <div class="success-sub">Your business listing has been received. The Lokalii team will review it within <strong>24 hours</strong> and you'll appear live on the app.</div>
+    <div class="success-steps">
+      <div class="ss"><div class="ss-num">1</div><div class="ss-text"><strong>Review</strong> — We verify your details are accurate and complete</div></div>
+      <div class="ss"><div class="ss-num">2</div><div class="ss-text"><strong>Verification call</strong> — We may call your phone number to confirm</div></div>
+      <div class="ss"><div class="ss-num">3</div><div class="ss-text"><strong>Go live</strong> — Your listing appears on Lokalii with a Verified badge</div></div>
+    </div>
+    <a href="/" class="back-btn"><i class="ri-home-line"></i> Go to Lokalii</a>
+  </div>
+</main>
+
+<script>
+const { createClient } = supabase;
+const sb = createClient(
+  'https://mhlogrqigxqkskilrhvh.supabase.co',
+  'sb_publishable_KLKylQO00fjBhIAf_gX2Qw_or9xyV1_'
+);
+
+let currentUser = null;
+let regImageList = []; // [{url, storagePath}]
+const BUCKET = 'vendor-images';
+
+// ── AUTH ──
+async function initAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    onSignedIn(session.user);
+  } else {
+    document.getElementById('login-screen').classList.remove('hidden');
+  }
+}
+
+async function signInGoogle() {
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.href }
+  });
+  if (error) alert('Sign-in failed: ' + error.message);
+}
+
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_IN' && session?.user) onSignedIn(session.user);
+});
+
+function onSignedIn(user) {
+  currentUser = user;
+  // Hide login screen
+  document.getElementById('login-screen').classList.add('hidden');
+  // Show user bar
+  const bar = document.getElementById('user-bar');
+  bar.style.display = 'flex';
+  document.getElementById('user-name').textContent = user.user_metadata?.full_name || user.email;
+  document.getElementById('user-email').textContent = user.email;
+  const av = document.getElementById('user-avatar');
+  if (user.user_metadata?.avatar_url) {
+    av.src = user.user_metadata.avatar_url;
+    av.style.display = 'block';
+  } else {
+    av.style.display = 'none';
+  }
+  // Pre-fill name if empty
+  const nameEl = document.getElementById('f-name');
+  if (!nameEl.value) nameEl.value = user.user_metadata?.full_name || '';
+}
+
+// ── IMAGE UPLOAD (max 3) ──
+const regZone = document.getElementById('reg-upload-zone');
+regZone.addEventListener('dragover', e => { e.preventDefault(); regZone.classList.add('dragover'); });
+regZone.addEventListener('dragleave', () => regZone.classList.remove('dragover'));
+regZone.addEventListener('drop', e => {
+  e.preventDefault(); regZone.classList.remove('dragover');
+  uploadRegFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
+});
+
+async function handleRegImgSelect(e) {
+  await uploadRegFiles(Array.from(e.target.files));
+  e.target.value = '';
+}
+
+async function uploadRegFiles(files) {
+  const remaining = 3 - regImageList.length;
+  if (remaining <= 0) { showImgToast('Max 3 photos allowed'); return; }
+  for (const file of files.slice(0, remaining)) {
+    if (file.size > 5 * 1024 * 1024) { showImgToast(file.name + ' is too large (max 5MB)'); continue; }
+    const tempId = 'tmp-' + Date.now();
+    regImageList.push({ url: null, tempId, uploading: true });
+    renderRegImgGrid();
+    const ext = file.name.split('.').pop();
+    const path = `vendors/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, file, { cacheControl: '3600', upsert: false });
+    if (error) {
+      regImageList = regImageList.filter(i => i.tempId !== tempId);
+      showImgToast('Upload failed: ' + error.message);
+      renderRegImgGrid(); continue;
+    }
+    const { data: { publicUrl } } = sb.storage.from(BUCKET).getPublicUrl(path);
+    const idx = regImageList.findIndex(i => i.tempId === tempId);
+    if (idx !== -1) regImageList[idx] = { url: publicUrl, storagePath: path };
+    renderRegImgGrid();
+  }
+}
+
+function renderRegImgGrid() {
+  const grid = document.getElementById('reg-img-grid');
+  const countBar = document.getElementById('reg-img-countbar');
+  const count = regImageList.length;
+  // Update upload zone
+  const zone = document.getElementById('reg-upload-zone');
+  if (count >= 3) {
+    zone.style.opacity = '0.4';
+    zone.style.pointerEvents = 'none';
+  } else {
+    zone.style.opacity = '1';
+    zone.style.pointerEvents = '';
+  }
+  if (!count) { grid.innerHTML = ''; countBar.style.display = 'none'; return; }
+  countBar.style.display = 'flex';
+  document.getElementById('reg-img-count-text').textContent = `${count} / 3 photo${count !== 1 ? 's' : ''} added`;
+  for (let d = 0; d < 3; d++) document.getElementById('dot-' + d).className = 'img-dot' + (d < count ? ' filled' : '');
+  grid.innerHTML = regImageList.map((img, i) => `
+    <div class="img-thumb">
+      ${img.uploading
+        ? `<div class="img-uploading"><div class="up-spinner"></div></div>`
+        : `<img src="${img.url}" alt="Photo ${i+1}">
+           <div class="img-overlay">
+             <button class="img-del-btn" onclick="removeRegImg(${i})"><i class="ri-delete-bin-line"></i></button>
+           </div>`}
+    </div>`).join('');
+}
+
+async function removeRegImg(idx) {
+  const img = regImageList[idx];
+  if (img.storagePath) await sb.storage.from(BUCKET).remove([img.storagePath]);
+  regImageList.splice(idx, 1);
+  renderRegImgGrid();
+}
+
+function showImgToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;animation:fadeIn .3s ease;';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+const SERVICE_SUGGESTIONS = {
+  services: ['Pipe repair','Tap fitting','Drain unblock','Wiring','Switch fitting','Fan installation','Furniture making','Door repair','AC service','Gas refill','Painting','Pest control'],
+  food: ['Dine-in','Takeaway','Home delivery','Catering','Biryani','South Indian','North Indian','Chinese','Breakfast'],
+  shopping: ['Clothing','Footwear','Electronics','Books','Gifts','Kids wear','Accessories'],
+  grocery: ['Fresh vegetables','Fruits','Dairy','Organic products','Home delivery','Bulk orders'],
+  movies: ['Now showing','IMAX','4DX','Online booking','Group bookings'],
+  sports: ['Weight training','Cardio','Personal trainer','Yoga','Zumba','Swimming','Cricket turf'],
+  events: ['Venue booking','Catering','Photography','Decoration','DJ','Mehendi','Makeup'],
+};
+
+let tagList = [], phoneVerified = false;
+
+function handleTag(e) {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    e.preventDefault(); addTag(e.target.value.trim()); e.target.value = '';
+  }
+}
+function addTag(text) {
+  if (tagList.includes(text)) return;
+  tagList.push(text); renderTags();
+}
+function removeTag(t) { tagList = tagList.filter(x=>x!==t); renderTags(); }
+function renderTags() {
+  const wrap = document.getElementById('tags-wrap');
+  const input = document.getElementById('tag-input');
+  wrap.querySelectorAll('.stag').forEach(el=>el.remove());
+  tagList.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'stag';
+    span.innerHTML = `${t} <span class="stag-x" onclick="removeTag('${t.replace(/'/g,"\\'")}')">×</span>`;
+    wrap.insertBefore(span, input);
+  });
+}
+
+function updateServiceSuggestions() {
+  const cat = document.getElementById('f-category').value;
+  const sugs = SERVICE_SUGGESTIONS[cat] || [];
+  document.getElementById('tag-sug').innerHTML = sugs.map(s =>
+    `<span class="tag-sug" onclick="addTag('${s}')">${s}</span>`
+  ).join('');
+  updateReviewSummary();
+}
+
+function simulateVerify() {
+  const phone = document.getElementById('f-phone').value.trim();
+  if (!phone || phone.length < 10) {
+    document.getElementById('err-phone').classList.add('show');
+    document.getElementById('f-phone').classList.add('error'); return;
+  }
+  const btn = document.getElementById('verify-btn');
+  btn.textContent = 'Verifying...'; btn.disabled = true;
+  setTimeout(() => {
+    phoneVerified = true; btn.style.display = 'none';
+    document.getElementById('verified-badge').classList.add('show');
+  }, 1200);
+}
+function resetVerify() {
+  phoneVerified = false;
+  document.getElementById('verify-btn').style.display = '';
+  document.getElementById('verify-btn').textContent = 'Verify';
+  document.getElementById('verify-btn').disabled = false;
+  document.getElementById('verified-badge').classList.remove('show');
+}
+
+function updateReviewSummary() {
+  const name = document.getElementById('f-name').value.trim();
+  const cat = document.getElementById('f-category').options[document.getElementById('f-category').selectedIndex]?.text;
+  const phone = document.getElementById('f-phone').value.trim();
+  const area = document.getElementById('f-area').value.trim();
+  if (!name) { document.getElementById('review-summary').textContent = 'Fill in the form above to see your listing summary here.'; return; }
+  document.getElementById('review-summary').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;">
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;font-weight:600;">Business</span><div style="font-size:14px;font-weight:700;color:var(--indigo);margin-top:2px;">${name||'—'}</div></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;font-weight:600;">Category</span><div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-top:2px;">${cat||'—'}</div></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;font-weight:600;">Phone</span><div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-top:2px;">${phone||'—'}</div></div>
+      <div><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;font-weight:600;">Area</span><div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-top:2px;">${area||'—'}</div></div>
+      ${tagList.length?`<div style="grid-column:1/-1"><span style="color:var(--text-muted);font-size:11px;text-transform:uppercase;font-weight:600;">Services</span><div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;">${tagList.map(s=>`<span style="background:var(--indigo-light);color:var(--indigo);font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px;">${s}</span>`).join('')}</div></div>`:''}
+    </div>`;
+}
+
+['f-name','f-phone','f-area','f-subcategory'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updateReviewSummary);
+});
+document.getElementById('f-category').addEventListener('change', updateReviewSummary);
+
+function clearErr(el) {
+  el.classList.remove('error');
+  const errEl = document.getElementById('err-' + el.id.replace('f-',''));
+  if (errEl) errEl.classList.remove('show');
+}
+
+function validate() {
+  let valid = true;
+  [{id:'f-name',errId:'err-name'},{id:'f-category',errId:'err-category'},{id:'f-phone',errId:'err-phone'},{id:'f-area',errId:'err-area'}]
+    .forEach(({id,errId}) => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) { el.classList.add('error'); document.getElementById(errId).classList.add('show'); valid = false; }
+    });
+  if (!document.getElementById('f-terms').checked) { document.getElementById('err-terms').classList.add('show'); valid = false; }
+  if (!valid) {
+    document.getElementById('val-bar').classList.add('show');
+    document.getElementById('val-msg').textContent = 'Please fill in all required fields (marked with *) and accept the terms.';
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else { document.getElementById('val-bar').classList.remove('show'); }
+  return valid;
+}
+
+async function submitForm() {
+  if (!currentUser) { alert('Please sign in first'); return; }
+  if (!validate()) return;
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ri-loader-4-line" style="animation:spin 1s linear infinite;display:inline-block;"></i> Submitting...';
+
+  const langs = document.getElementById('f-languages').value.split(',').map(l=>l.trim()).filter(Boolean);
+  const hours = {
+    mon_fri: `${document.getElementById('h-wkday-open').value}–${document.getElementById('h-wkday-close').value}`,
+    sat: `${document.getElementById('h-sat-open').value}–${document.getElementById('h-sat-close').value}`,
+    sun: document.getElementById('h-sun-open').value || 'Closed',
+  };
+  const imageUrls = regImageList.filter(i => i.url && !i.uploading).map(i => i.url);
+
+  const payload = {
+    name: document.getElementById('f-name').value.trim(),
+    category: document.getElementById('f-category').value,
+    sub_category: document.getElementById('f-subcategory').value.trim()||null,
+    description: document.getElementById('f-desc').value.trim()||null,
+    phone_primary: document.getElementById('f-phone').value.trim(),
+    phone_whatsapp: document.getElementById('f-whatsapp').value.trim()||null,
+    address_line: document.getElementById('f-address').value.trim()||null,
+    area: document.getElementById('f-area').value.trim(),
+    city: 'Hyderabad',
+    pincode: document.getElementById('f-pincode').value.trim()||null,
+    lat: parseFloat(document.getElementById('f-lat').value)||null,
+    lng: parseFloat(document.getElementById('f-lng').value)||null,
+    services: tagList,
+    experience_years: parseInt(document.getElementById('f-exp').value)||0,
+    languages: langs,
+    working_hours: hours,
+    is_verified: false,
+    is_featured: false,
+    is_active: false,
+    status: 'pending',
+    added_by: 'self',
+    user_id: currentUser.id,
+    user_email: currentUser.email,
+    image_url: imageUrls[0] || null,
+    images: imageUrls,
+  };
+
+  try {
+    const {error} = await sb.from('vendors').insert([payload]);
+    if (error) throw error;
+    document.getElementById('main-form').style.display = 'none';
+    document.getElementById('success-page').style.display = 'block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  } catch(e) {
+    console.error(e);
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ri-send-plane-fill"></i> Submit my listing';
+    document.getElementById('val-bar').classList.add('show');
+    document.getElementById('val-msg').textContent = 'Submission failed: ' + (e.message||'Please try again.');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+// ── STEP INDICATOR ──
+const cards = ['card1','card2','card3','card4'];
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) { const idx = cards.indexOf(entry.target.id)+1; if(idx>0) updateStep(idx); }
+  });
+}, {threshold:0.3});
+cards.forEach(id => { const el = document.getElementById(id); if(el) observer.observe(el); });
+
+function updateStep(active) {
+  for(let i=1;i<=4;i++){
+    const sc=document.getElementById('sc'+i),sl=document.getElementById('sl'+i),sep=document.getElementById('sep'+i);
+    if(i<active){sc.className='step-circle done';sc.innerHTML='<i class="ri-check-line" style="font-size:12px;"></i>';sl.className='step-label done';if(sep)sep.className='step-sep done';}
+    else if(i===active){sc.className='step-circle active';sc.textContent=i;sl.className='step-label active';}
+    else{sc.className='step-circle pending';sc.textContent=i;sl.className='step-label';}
+  }
+}
+
+const spinStyle = document.createElement('style');
+spinStyle.textContent='@keyframes spin{to{transform:rotate(360deg)}}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}';
+document.head.appendChild(spinStyle);
+
+initAuth();
+</script>
+</body>
+</html>

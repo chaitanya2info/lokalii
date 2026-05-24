@@ -1,0 +1,176 @@
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Lokal<em>ii</em></div>
+        <div class="footer-desc">Your city at your fingertips. Find trusted local services, food, shopping and more — all verified, all near you.</div>
+        <div class="footer-social">
+          <a href="https://instagram.com/lokalii.in" target="_blank" rel="noopener" aria-label="Instagram"><i class="ri-instagram-line"></i></a>
+          <a href="https://x.com/lokaliiin" target="_blank" rel="noopener" aria-label="Twitter"><i class="ri-twitter-x-line"></i></a>
+          <a href="https://wa.me/919999999999?text=Hi%20Lokalii!" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="ri-whatsapp-line"></i></a>
+          <a href="mailto:hello@lokalii.in" aria-label="Email"><i class="ri-mail-line"></i></a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Categories</div>
+        <ul class="footer-links">
+          <li><a href="javascript:switchCat('services')">Home Services</a></li>
+          <li><a href="javascript:switchCat('food')">Food & Dining</a></li>
+          <li><a href="javascript:switchCat('shopping')">Shopping</a></li>
+          <li><a href="javascript:switchCat('kids')">Kids Activities</a></li>
+          <li><a href="javascript:switchCat('grocery')">Grocery</a></li>
+          <li><a href="javascript:switchCat('health')">Health & Medical</a></li>
+          <li><a href="javascript:switchCat('beauty')">Beauty & Salon</a></li>
+          <li><a href="javascript:switchCat('education')">Education</a></li>
+          <li><a href="javascript:switchCat('auto')">Auto & Transport</a></li>
+          <li><a href="javascript:switchCat('electronics')">Electronics</a></li>
+          <li><a href="javascript:switchCat('sports')">Sports & Fitness</a></li>
+          <li><a href="javascript:switchCat('events')">Events</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">For Business</div>
+        <ul class="footer-links">
+          <li><a href="/register">List your business</a></li>
+          <li><a href="/register">Claim a listing</a></li>
+          <li><a href="mailto:hello@lokalii.in?subject=Advertising%20Enquiry">Advertise with us</a></li>
+          <li><a href="mailto:hello@lokalii.in?subject=Vendor%20Dashboard%20Access">Vendor dashboard</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="/about.html">About Lokalii</a></li>
+          <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/privacy.html">Privacy Policy</a></li>
+          <li><a href="mailto:hello@lokalii.in">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Lokalii. Made with ❤️ in Hyderabad.</div>
+      <div class="footer-badges">
+        <span>🇮🇳 India</span>
+        <span>📱 PWA Ready</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- WHATSAPP QUOTE MODAL -->
+<div class="wa-modal-overlay" id="wa-overlay" onclick="closeWaModal(event)">
+  <div class="wa-modal" id="wa-modal">
+    <div class="wa-modal-hdr">
+      <i class="ri-whatsapp-line"></i>
+      <div class="wa-modal-hdr-text">
+        <div class="wa-modal-hdr-title">Send a WhatsApp message</div>
+        <div class="wa-modal-hdr-sub">Vendor gets your request instantly</div>
+      </div>
+      <button class="wa-modal-close" onclick="document.getElementById('wa-overlay').classList.remove('open')"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="wa-modal-body">
+      <div class="wa-vendor-row">
+        <div class="wa-vendor-icon" id="wa-vendor-icon"></div>
+        <div>
+          <div class="wa-vendor-name" id="wa-vendor-name"></div>
+          <div class="wa-vendor-type" id="wa-vendor-type"></div>
+        </div>
+      </div>
+      <div class="wa-field">
+        <label>Your name</label>
+        <input type="text" id="wa-your-name" placeholder="e.g. Chaitanya Kumar" value="">
+      </div>
+      <div class="wa-field">
+        <label>Service needed</label>
+        <select id="wa-service">
+          <option value="">Select a service</option>
+        </select>
+      </div>
+      <div class="wa-field">
+        <label>Your message</label>
+        <textarea id="wa-message" placeholder="Describe what you need, when you need it, your address..."></textarea>
+      </div>
+      <button class="wa-send-btn" onclick="sendWhatsApp()">
+        <i class="ri-whatsapp-line" style="font-size:18px;"></i> Open WhatsApp
+      </button>
+      <div class="wa-footer">
+        This opens WhatsApp with a pre-filled message.<br>The vendor receives your request directly.
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- LOCATION PROMPT -->
+<div class="loc-prompt-overlay" id="loc-prompt-overlay">
+  <div class="loc-prompt">
+    <div class="loc-prompt-icon">📍</div>
+    <h3>Find vendors near you</h3>
+    <p>Allow location access to discover the best local businesses, deals, and services right in your neighbourhood.</p>
+    <div class="loc-prompt-btns" id="loc-prompt-btns">
+      <button class="loc-btn-primary" onclick="requestLocation()"><i class="ri-map-pin-line"></i> Allow location access</button>
+      <button class="loc-btn-secondary" onclick="skipLocationPrompt()">Choose area manually</button>
+    </div>
+    <div class="loc-detecting" id="loc-detecting">
+      <div class="loc-spinner"></div>
+      <span>Finding your location...</span>
+    </div>
+  </div>
+</div>
+
+<!-- AREA PICKER -->
+<div class="area-picker-overlay" id="area-picker-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="area-picker">
+    <div class="area-picker-handle"></div>
+    <div class="area-picker-hdr">
+      <span class="area-picker-title">Choose your area</span>
+      <button class="area-picker-close" onclick="document.getElementById('area-picker-overlay').classList.remove('open')"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="area-detect-btn" onclick="requestLocation();document.getElementById('area-picker-overlay').classList.remove('open')">
+      <div class="area-detect-icon"><i class="ri-crosshair-2-line"></i></div>
+      <div class="area-detect-text">
+        <div>Use my current location</div>
+        <div>Detect automatically via GPS</div>
+      </div>
+    </div>
+    <div class="area-picker-search">
+      <i class="ri-search-line"></i>
+      <input type="text" placeholder="Search area..." oninput="filterAreas(this.value)">
+    </div>
+    <div class="area-list" id="area-list"></div>
+  </div>
+</div>
+
+<!-- DEAL VIEWER OVERLAY -->
+<div class="deal-viewer-overlay" id="deal-viewer-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <button class="deal-viewer-close" onclick="document.getElementById('deal-viewer-overlay').classList.remove('open')"><i class="ri-close-line"></i></button>
+  <div class="deal-viewer">
+    <div id="deal-viewer-img-wrap"></div>
+    <div class="deal-viewer-body">
+      <div class="deal-viewer-title" id="dv-title"></div>
+      <div class="deal-viewer-desc" id="dv-desc"></div>
+      <div class="deal-viewer-meta" id="dv-meta"></div>
+      <div class="deal-viewer-actions" id="dv-actions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PWA INSTALL BANNER -->
+<div class="pwa-banner" id="pwa-banner">
+  <div class="pwa-banner-icon">
+    <svg width="24" height="24" viewBox="0 0 100 100">
+      <path d="M50,76 C40,67 26,57 26,41 A24,24,0,0,1,74,41 C74,57 60,67 50,76Z" fill="white"/>
+      <circle cx="50" cy="40" r="13" fill="#F26B1D"/>
+      <rect x="45" y="33" width="4.5" height="15" rx="2" fill="white"/>
+      <rect x="45" y="43.5" width="12" height="4.5" rx="2" fill="white"/>
+    </svg>
+  </div>
+  <div class="pwa-banner-text">
+    <div class="pwa-banner-title">Add Lokalii to home screen</div>
+    <div class="pwa-banner-sub">One tap — works like a native app</div>
+  </div>
+  <button class="pwa-install-btn" id="pwa-install-btn">Install</button>
+  <button class="pwa-dismiss" onclick="dismissPWA()">×</button>
+</div>
+
